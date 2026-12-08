@@ -1,0 +1,1 @@
+alpha = cs_rank(ts_harmonic_mean(1 + ret1, 252) - 1)

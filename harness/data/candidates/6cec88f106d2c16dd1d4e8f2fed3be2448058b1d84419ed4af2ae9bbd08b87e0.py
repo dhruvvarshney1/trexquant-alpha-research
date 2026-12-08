@@ -1,0 +1,13 @@
+event_raw = 20 - trading_days_until_next_earnings_announcement
+event_winsor = cs_winsor(event_raw, 0, 20)
+event_z = at_nan2zero(cs_zscore(event_winsor))
+event_fh_z = event_z
+event_lh_z = event_z
+vw_fh = return_first_hour * event_fh_z
+vw_lh = return_last_hour * event_lh_z
+div = vw_fh - vw_lh
+div_z = ts_zscore(div, 20)
+div_z = at_nan2zero(div_z)
+ranked = cs_rank(div_z)
+neut = cs_indneut(ranked, industry)
+alpha = -cs_scale(neut)

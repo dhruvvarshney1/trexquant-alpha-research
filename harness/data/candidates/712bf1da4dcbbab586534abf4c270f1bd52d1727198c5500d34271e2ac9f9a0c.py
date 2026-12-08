@@ -1,0 +1,1 @@
+alpha = cs_scale(cs_indneut(cs_rank(-ts_corr_binary(ret1, ret1_vix, 120)), industry)) - cs_scale(cs_indneut(cs_rank(-ts_corr_binary(ret1, ret1_spx, 120)), industry))

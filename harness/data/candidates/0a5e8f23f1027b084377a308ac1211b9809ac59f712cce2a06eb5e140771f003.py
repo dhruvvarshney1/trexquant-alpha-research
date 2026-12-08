@@ -1,0 +1,7 @@
+f_ey = ts_fill(earnings_yield)
+c_ni_skew = at_nan2zero(cs_zscore(cs_scale(cs_indneut(cs_rank(ts_skew(ts_mean_exp(ts_fill(net_income), 126, 0.05), 8)), industry))))
+r_ey_debt = at_signlog(ts_norm((ts_norm((ts_norm(f_ey, 42) + ts_fill(current_assets_to_total_assets_ratio)), 21) - ts_fill(total_debt)), 10))
+c_ey_debt = at_nan2zero(cs_zscore(cs_scale(cs_indneut(cs_rank(r_ey_debt), industry))))
+r_ey_cg = at_signlog(ts_norm((f_ey - ts_fill(cash_generation_to_cash_requirements_ratio)), 10))
+c_ey_cg = at_nan2zero(cs_zscore(cs_scale(cs_indneut(cs_rank(r_ey_cg), industry))))
+alpha = cs_scale(cs_indneut(c_ni_skew - c_ey_debt + c_ey_cg, industry))

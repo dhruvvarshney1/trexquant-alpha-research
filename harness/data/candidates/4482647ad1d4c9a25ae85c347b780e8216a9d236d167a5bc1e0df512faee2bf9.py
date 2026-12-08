@@ -1,0 +1,1 @@
+alpha = cs_indneut(-cs_rank(ts_mean(return_first_hour, 20) / at_zero2nan(ts_std(return_first_hour, 20)) - ts_mean(return_last_hour, 20) / at_zero2nan(ts_std(return_last_hour, 20))), industry)

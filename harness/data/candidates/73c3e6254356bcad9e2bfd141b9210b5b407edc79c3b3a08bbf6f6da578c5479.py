@@ -1,0 +1,1 @@
+alpha = -cs_rank(ts_std(ts_std(ret1, 21), 126))

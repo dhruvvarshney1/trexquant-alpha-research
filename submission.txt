@@ -1,0 +1,208 @@
+# submission 1:
+# strategy: Long stocks with right-skewed last-hour minute returns and short left-skewed ones, daily industry-neutral, betting closing-auction pressure persists into the next session.
+alpha = skew_return_last_hour
+# IR: IR = 0.09
+
+# submission 2:
+# strategy: Long firms with improving debt/cash trends, strong cash-flow coverage, high liquidity/tax generation, and low value/leverage exposure, short the reverse, rebalancing slowly with industry-neutral fundamental composite
+alpha = cs_scale(cs_indneut(at_nan2zero(cs_zscore((cs_scale(cs_indneut(cs_rank(ts_norm((ts_norm(ts_norm(ts_mean(ts_norm(ts_norm(ts_fill(total_debt),15),100),35),100),100)-ts_fill(cash_and_investments_to_current_assets_pct)),12)),industry))))) + at_nan2zero(cs_zscore((cs_scale(cs_indneut(cs_rank(ts_norm(ts_norm((ts_fill(cash_flow_to_total_liabilities)-ts_fill(cash_and_investments_to_current_assets_pct)),12),12)),industry))))) + at_nan2zero(cs_zscore(cs_scale(cs_indneut(at_nan2zero(cs_zscore(cs_winsor(ts_norm(ts_norm((ts_norm(ts_mean(ts_mean_exp(ts_sum((ts_fill(cash_ratio)+ts_fill(income_tax_expenses)),200),20,0.10),35),100)-ts_fill(cash_and_investments_to_current_assets_pct)),12),3),0.03,False))),industry)))) + -at_nan2zero(cs_zscore(cs_scale(cs_indneut(cs_rank(at_signlog(ts_norm((ts_norm((ts_norm(ts_fill(earnings_yield),35)+ts_fill(current_assets_to_total_assets_ratio)),18)-ts_fill(total_debt)),12))),industry)))), industry))
+# IR: IR = 0.07
+
+# submission 3:
+# strategy: Pre-earnings fade (sign-flipped variant of the previous drift test): Gaussian event weight peaking 2d before announcement, vol-normalized idio returns summed over 10d, fading the drift (mean-reversion into the event) after winsor + industry-neutral zscore. at_zero2nan on the weight makes far-from-event stocks NaN = no position.
+lookback = 300
+days = trading_days_until_next_earnings_announcement
+# 1. Shift the peak closer to the event (from 5.0 down to 2.0 days)
+event_weight = at_zero2nan(np.exp(-((days - 2.0) ** 2) / (2 * 2.0 ** 2)))
+idio_ret = ret1 - ret1_spx
+idio_vol = at_zero2nan(ts_std(idio_ret, 63))
+# 2. Normalize returns inside the time-series window
+pre_event_drift = ts_sum(idio_ret / idio_vol, 10)
+# 3. Add a negative sign (-) to exploit the mean-reversion premium
+persistence_signal = -cs_zscore(cs_indneut(cs_winsor(pre_event_drift, 0.02, True), industry))
+alpha = event_weight * persistence_signal
+# IR: 0.087
+
+# submission 4:
+# strategy: Calendar-switch strategy: on Fridays long high time-series-ranked 20-day momentum names tilted toward small caps; within 3 days before earnings long stocks closest to reporting; otherwise long high cash-flow-yield names (30-day sum of cash from operations divided by 30-day sum of market cap); all industry-neutral and dollar-neutral, rebalanced daily at delay 0 with lookback 50.
+cashflow_yield = ts_rank(ts_fill(cash_from_operations) / at_zero2nan(mktcap), 30)
+dte = trading_days_until_next_earnings_announcement
+earnings_proximity = cs_indneut(cs_rank(-dte) - 1.5, industry)
+is_friday = (day_of_the_week == 5).astype("float")
+friday_momentum = cs_zscore(ts_mean(ret1, 20)) * (-cs_zscore(at_signlog(mktcap)))
+friday_signal = at_zero2nan(friday_momentum * is_friday)
+taper_power = 1.0
+near_earnings = (dte >= 0) & (dte <= 3)
+event_weight = np.where(near_earnings, ((4.0 - dte) / 4.0) ** taper_power, 0.0)
+non_friday_signal = np.where(near_earnings, (1.0 - event_weight) * cashflow_yield + event_weight * earnings_proximity, cashflow_yield)
+alpha = np.where(day_of_the_week == 5, friday_signal, non_friday_signal)
+# IR: 0.071
+
+# submission 5:
+pp  = ((close - low) - (high - close)) / at_zero2nan(high - low)
+roe = ts_fill(return_on_equity)
+lev = ts_fill(net_debt_to_shareholders_equity)
+eq  = ts_fill(total_shareholders_equity)
+
+price_revert = -cs_rank(ts_mean_exp(pp, 19.5, 0.1))      # sweep window 5 / 10 / 15 / 20
+fund_quality = cs_rank(roe) - cs_rank(lev)
+alpha = at_zero2nan(at_nan2zero(cs_zscore(fund_quality)) + 0.3 * at_nan2zero(cs_zscore(price_revert)))   # sweep 0.3 / 0.5 / 0.7
+# IR: 0.094
+
+# submission 6:
+roe_signal = ts_norm(ts_norm(ts_fill(return_on_equity), 126) - ts_fill(cash_and_investments_to_current_assets_pct), 10)
+roe_signal = cs_winsor(roe_signal, 0.02, False)
+roe_signal = at_nan2zero(cs_zscore(roe_signal))
+roe_signal = cs_scale(cs_indneut(roe_signal, industry))
+roe_signal = at_nan2zero(cs_zscore(roe_signal))
+
+growth_signal = at_signlog(ts_fill(operating_income_growth))
+cash_req = at_zero2nan(ts_fill(cash_generation_to_cash_requirements_ratio))
+growth_signal = cs_rank(growth_signal / cash_req)
+growth_signal = cs_scale(cs_indneut(growth_signal, industry))
+growth_signal = at_nan2zero(cs_zscore(growth_signal))
+
+alpha = cs_scale(cs_indneut(roe_signal - growth_signal, industry))
+# IR: 0.091
+
+# submission 7:
+balance_factor = ts_norm(ts_norm(ts_mean(ts_norm(ts_norm(ts_fill(total_debt), 10), 126), 42), 126), 5)
+balance_factor = balance_factor * ts_fill(cash_and_investments_to_current_assets_pct)
+balance_factor = ts_norm(balance_factor, 10)
+balance_factor = cs_scale(cs_indneut(cs_rank(balance_factor), industry))
+balance_factor = at_nan2zero(cs_zscore(balance_factor))
+
+stock_factor = ts_mean_exp(-1.0 * ts_fill(inventories), 21, 0.10)
+stock_factor = ts_delay(stock_factor, 42)
+stock_factor = ts_norm(stock_factor, 126)
+stock_factor = ts_norm(stock_factor - ts_fill(cash_and_investments_to_current_assets_pct), 10)
+stock_factor = ts_norm(stock_factor, 8)
+stock_factor = cs_scale(cs_indneut(cs_rank(stock_factor), industry))
+stock_factor = at_nan2zero(cs_zscore(stock_factor))
+
+earnings_factor = at_signlog(ts_fill(operating_income)) / at_zero2nan(ts_fill(trailing_12_month_diluted_eps))
+earnings_factor = cs_winsor(earnings_factor, 0.02, False)
+earnings_factor = at_nan2zero(cs_zscore(earnings_factor))
+earnings_factor = cs_scale(cs_indneut(earnings_factor, industry))
+earnings_factor = at_nan2zero(cs_zscore(earnings_factor))
+
+signal = at_nan2zero(balance_factor) + at_nan2zero(stock_factor) + at_nan2zero(earnings_factor)
+alpha = cs_scale(cs_indneut(signal, industry))
+# IR: 0.087
+
+# submission 8:
+asset_risk = at_signsqrt(ts_fill(total_assets))
+asset_risk = ts_std(ts_max(asset_risk, 126), 10)
+asset_risk = cs_scale(cs_indneut(cs_rank(asset_risk), industry))
+asset_risk = at_nan2zero(cs_zscore(asset_risk))
+
+opex_signal = ts_mean_exp(ts_fill(general_and_admin_expense), 3, 0.50)
+opex_signal = ts_rank(opex_signal, 250)
+opex_signal = ts_norm(opex_signal - ts_fill(cash_and_investments_to_current_assets_pct), 10)
+opex_signal = ts_norm(opex_signal, 126)
+opex_signal = ts_norm(opex_signal - ts_fill(cash_and_investments_to_current_assets_pct), 10)
+opex_signal = cs_scale(cs_indneut(cs_rank(opex_signal), industry))
+opex_signal = at_nan2zero(cs_zscore(opex_signal))
+
+combined_signal = -at_nan2zero(asset_risk) + at_nan2zero(opex_signal)
+alpha = cs_scale(cs_indneut(combined_signal, industry))
+# IR: 0.099
+
+# submission 9:
+profit_debt = -at_nan2zero(cs_zscore(cs_scale(cs_indneut(cs_rank(at_signlog(ts_norm((ts_fill(net_income) - ts_fill(total_debt)) - ts_fill(total_debt), 10))), industry))))
+
+inventory_cash = at_nan2zero(cs_zscore(cs_scale(cs_indneut(cs_rank(ts_norm(ts_norm(ts_norm(ts_mean(ts_mean_exp(-1.0 * ts_fill(inventories), 21, 0.10), 42), 126) - ts_fill(cash_and_investments_to_current_assets_pct), 10), 8)), industry))))
+
+alpha = cs_scale(cs_indneut(profit_debt + inventory_cash, industry))
+# IR: 0.096
+
+# submission 10:
+growth_inventory = at_nan2zero(cs_zscore(cs_scale(cs_indneut(at_nan2zero(cs_zscore(cs_winsor(ts_norm(ts_norm(ts_fill(pretax_income_year_growth_pct), 126) - ts_fill(inventory_to_total_assets_ratio), 10), 0.02, False))), industry))))
+
+cash_tax_signal = at_nan2zero(cs_zscore(cs_scale(cs_indneut(at_nan2zero(cs_zscore(cs_winsor(ts_norm(ts_norm(ts_norm(ts_mean(ts_mean_exp(ts_sum(ts_fill(cash_ratio) + ts_fill(income_tax_expenses), 250), 21, 0.10), 42), 21) - ts_fill(cash_and_investments_to_current_assets_pct), 10), 8), 0.02, False))), industry))))
+
+alpha = cs_scale(cs_indneut(growth_inventory + cash_tax_signal, industry))
+# IR: 0.105
+
+# submission 11:
+idiosyncratic_balance = at_nan2zero(cs_zscore(cs_scale(cs_indneut((-1.0)*at_nan2zero(cs_zscore(cs_scale(cs_indneut(at_nan2zero(cs_zscore(cs_winsor(ts_norm(ts_norm(ts_fill(total_debt),21),8),0.02,False))),industry)))) + at_nan2zero(cs_zscore(cs_scale(cs_indneut(at_nan2zero(cs_zscore(cs_winsor(ts_mean_exp((ts_mean_exp((return_first_hour*ts_mean_exp((return_first_hour*return_last_hour),3,0.50)),15,0.13)*(return_first_hour*return_last_hour)),15,0.13),0.02,False))),industry)))) - at_nan2zero(cs_zscore(cs_scale(cs_indneut(cs_rank(ts_norm(ts_norm(ts_fill(total_debt),42),42)),industry)))) - at_nan2zero(cs_zscore(cs_scale(cs_indneut((-1.0)*cs_rank(volume/at_zero2nan(ts_fill(mktcap))),industry)))),industry))))
+
+earnings_cashflow = at_nan2zero(cs_zscore(cs_scale(cs_indneut(cs_rank((at_signlog((at_signlog(std_dev_return_first_hour)/at_zero2nan(ts_fill(inventory_to_total_assets_ratio))))-ts_fill(cash_generation_to_cash_requirements_ratio))),industry))))
+
+earnings_factor = at_nan2zero(cs_zscore(cs_scale(cs_indneut(cs_rank(ts_norm(ts_fill(earnings_yield),126)),industry))))
+
+alpha = cs_scale(cs_indneut(idiosyncratic_balance + earnings_cashflow + earnings_factor, industry))
+# IR: 0.084
+
+# submission 12:
+lookback = 200
+clv = ((close - low) - (high - close)) / at_zero2nan(high - low)
+eq  = ts_fill(total_shareholders_equity)
+ok  = eq > 0                                   # negative equity flips ROE and leverage signs
+roe = np.where(ok, ts_fill(return_on_equity), np.nan)
+lev = np.where(ok, ts_fill(net_debt_to_shareholders_equity), np.nan)
+
+quality      = cs_rank(roe) - cs_rank(lev)
+clv_reversal = -cs_rank(ts_mean(clv, 5))       # the "- 1.5" does nothing under cs_zscore
+alpha = at_zero2nan(at_nan2zero(cs_zscore(quality)) + 0.5 * at_nan2zero(cs_zscore(clv_reversal)))
+# IR: 0.094
+
+# submission 13:
+liquidity_signal = at_nan2zero(cs_zscore(cs_scale(cs_indneut(at_nan2zero(cs_zscore(cs_winsor(ts_norm(ts_norm(ts_norm(ts_mean(ts_mean_exp(ts_fill(cash_and_equivalents_to_total_liabilities_pct), 21, 0.10), 42), 126), 63) - ts_fill(cash_and_investments_to_current_assets_pct), 10), 0.02, False))), industry))))
+
+cash_debt_signal = at_nan2zero(cs_zscore(cs_scale(cs_indneut(cs_rank(ts_norm(at_signlog(ts_norm(ts_delay(ts_fill(cash_generation_to_cash_requirements_ratio), 63) - ts_fill(total_debt), 10)), 42)), industry))))
+
+alpha = cs_scale(cs_indneut(liquidity_signal - cash_debt_signal, industry))
+
+# submission 14:
+balance_factor = at_nan2zero(cs_zscore(cs_scale(cs_indneut(cs_rank(ts_norm(ts_norm(ts_norm(ts_mean(ts_norm(ts_norm(ts_fill(total_debt), 10), 126), 42), 126), 5) * ts_fill(cash_and_investments_to_current_assets_pct), 10)), industry))))
+
+cash_generation = at_nan2zero(cs_zscore(cs_scale(cs_indneut(cs_rank(ts_norm(ts_norm(ts_norm(ts_fill(cash_generation_to_cash_requirements_ratio), 63), 21), 42)), industry))))
+
+accrual_factor = at_nan2zero(cs_zscore(cs_scale(cs_indneut(at_nan2zero(cs_zscore(cs_winsor(-ts_delay((ts_fill(net_income) - ts_fill(cash_from_operations)) / at_zero2nan(ts_fill(total_assets)), 5), 0.02, False))) + at_nan2zero(cs_zscore(cs_winsor(-ts_delay(((ts_fill(total_assets) - ts_fill(cash_and_short_term_investments)) - (ts_fill(total_liabilities) - at_nan2zero(ts_fill(long_term_borrowings)))) / at_zero2nan(ts_delay(ts_fill(total_assets), 250)), 5), 0.02, False))), industry))))
+
+alpha = cs_scale(cs_indneut(balance_factor + cash_generation + accrual_factor, industry))
+
+# submission 15:
+asset_liquidity = at_nan2zero(cs_zscore(cs_scale(cs_indneut(at_nan2zero(cs_zscore(cs_winsor(ts_norm(ts_norm(ts_norm(ts_fill(current_assets_to_total_assets_ratio), 126) - ts_fill(cash_and_investments_to_current_assets_pct), 10), 8), 0.02, False))), industry))))
+
+price_cashflow = at_nan2zero(cs_zscore(cs_scale(cs_indneut(at_nan2zero(cs_zscore(cs_winsor(ts_sum(ts_mean_exp((high - low) / at_zero2nan(close), 10, 0.20), 21) * ts_fill(cash_generation_to_cash_requirements_ratio), 0.02, False))), industry))))
+
+alpha = cs_scale(cs_indneut(asset_liquidity - price_cashflow, industry))
+
+# submission 16:
+cashflow_timing = at_nan2zero(cs_zscore(cs_scale(cs_indneut(cs_rank(ts_norm(ts_norm(ts_norm(ts_delay(ts_mean_exp(ts_norm(ts_mean(ts_mean_exp(ts_sum(ts_fill(cash_ratio) + ts_fill(income_tax_expenses), 250), 21, 0.10), 42), 126) - ts_fill(cash_and_investments_to_current_assets_pct), 21, 0.10), 42), 126) - ts_fill(cash_and_investments_to_current_assets_pct), 10), 8)), industry))))
+
+cash_tax_level = at_nan2zero(cs_zscore(cs_scale(cs_indneut(cs_rank(ts_norm(ts_norm(cash_ratio + income_tax_expenses, 126) + cash_and_investments_to_current_assets_pct, 21)), industry))))
+
+alpha = cs_scale(cs_indneut(cashflow_timing + cash_tax_level, industry))
+
+# submission 16:
+return_quality = at_nan2zero(cs_zscore(cs_scale(cs_indneut(cs_rank(ret20 * (at_signlog(ret20 * ts_fill(return_on_assets)) / at_zero2nan(ts_fill(cash_generation_to_cash_requirements_ratio)))), industry))))
+
+cashflow_signal = at_nan2zero(cs_zscore(cs_scale(cs_indneut(at_nan2zero(cs_zscore(cs_winsor(ts_norm(ts_norm(ts_fill(cash_generation_to_cash_requirements_ratio), 21), 21), 0.02, False))), industry))))
+
+alpha = cs_scale(cs_indneut(return_quality + cashflow_signal, industry))
+
+# test (submission rejected):
+dev = -at_nan2zero((close_price_last_hour - vwap_last_hour) / at_zero2nan(vwap_last_hour))
+# W2: finer neutralization at the end (subindustry)
+alpha = cs_scale(cs_indneut(at_nan2zero(cs_zscore(cs_winsor(dev, 0.02, False))), subindustry))
+# IR: 0.073 (could not be submitted because correlation to the pool)
+
+# test (submission rejected):
+day_range = at_zero2nan(high - low)
+relative_range = day_range / at_zero2nan(close)
+clv = (2.0 * close - high - low) / day_range
+weighted_clv = ts_mean(clv * relative_range, 3) / at_zero2nan(ts_mean(relative_range, 3))
+clv_reversal = -cs_rank(weighted_clv)
+quality = cs_rank(return_on_equity) - cs_rank(net_debt_to_shareholders_equity)
+alpha = cs_zscore(quality) + cs_zscore(clv_reversal)
+# IR: 0.084 (could not be submitted because correlation to the pool)
+
+# test
+
+
+
+
+

@@ -1,0 +1,1 @@
+alpha = cs_rank((ts_sum(ret1 - ret1_spx, 63) - ts_sum(ret1 - ret1_spx, 21)) * cs_zscore(ts_mean(return_last_hour - return_first_hour, 10)) / at_zero2nan(ts_std(ret1 - ret1_spx, 63) + 1e-6))

@@ -1,0 +1,1 @@
+alpha = -cs_rank(ts_skew(ret1, 63))

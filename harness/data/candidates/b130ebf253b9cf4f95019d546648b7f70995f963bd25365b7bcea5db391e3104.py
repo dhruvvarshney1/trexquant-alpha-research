@@ -1,0 +1,1 @@
+alpha = -1 * ts_corr_binary(cs_rank(open), cs_rank(volume), 10)

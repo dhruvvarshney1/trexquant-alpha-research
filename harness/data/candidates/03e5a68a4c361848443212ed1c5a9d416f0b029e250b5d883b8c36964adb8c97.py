@@ -1,0 +1,10 @@
+div = return_first_hour - return_last_hour
+div_z = ts_zscore(div, lookback)
+div_z = at_nan2zero(div_z)
+signal_raw = - div_z
+signal_clean = at_nan2zero(signal_raw)
+ranked = cs_rank(signal_clean)
+z = cs_zscore(ranked)
+signal_ind = cs_indneut(z, industry)
+signal_lag = ts_delay(signal_ind, 1)
+alpha = cs_scale(signal_lag)

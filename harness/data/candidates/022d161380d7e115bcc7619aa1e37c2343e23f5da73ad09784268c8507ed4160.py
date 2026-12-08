@@ -1,0 +1,7 @@
+cfo_lag = ts_delay(cash_from_operations, 1)
+mktcap_lag = ts_delay(mktcap, 1)
+cf_yield = cfo_lag / (mktcap_lag + 1e-12)
+cf_yield = at_nan2zero(cf_yield)
+cf_yield_ind = cs_indneut(cf_yield, industry)
+cf_rank = cs_rank(cf_yield_ind)
+alpha = cs_scale(cf_rank)

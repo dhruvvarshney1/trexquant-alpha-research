@@ -1,0 +1,8 @@
+r_ff = (return_first_hour * return_last_hour)
+r_cg_debt = at_signlog(ts_norm((ts_norm(ts_fill(cash_generation_to_cash_requirements_ratio), 63) - ts_fill(total_debt)), 10))
+c_cg_debt = at_nan2zero(cs_zscore(cs_scale(cs_indneut(cs_rank(r_cg_debt), industry))))
+r_ni_z = (-1.0 * (at_signlog(ts_zscore(ts_fill(net_income), 15))))
+c_ni_z = at_nan2zero(cs_zscore(cs_scale(cs_indneut(at_nan2zero(cs_zscore(cs_winsor(r_ni_z, 0.02, False))), industry))))
+r_fh_mom = ts_mean_exp((return_first_hour * ts_mean_exp(r_ff, 42, 0.05)), 15, 0.13)
+c_fh_mom = at_nan2zero(cs_zscore(cs_scale(cs_indneut(cs_rank(r_fh_mom), industry))))
+alpha = cs_scale(cs_indneut((-1.0) * (c_cg_debt + c_ni_z + c_fh_mom), industry))

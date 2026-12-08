@@ -1,0 +1,1 @@
+alpha = return_last_hour - return_first_hour

@@ -1,0 +1,11 @@
+first_rank = ts_mean_exp(ts_zscore(cs_rank(return_first_hour)), 3, 0.4)
+last_rank  = ts_mean_exp(ts_zscore(cs_rank(return_last_hour)), 3, 0.4)
+rev_signal = first_rank - last_rank
+vol_inv = 1.0 / (ts_std(close, 20) + 1e-6)
+quality1 = cs_rank(earnings_yield)
+quality2 = cs_rank(return_on_equity)
+quality3 = cs_rank(cash_flow_to_net_income_ratio)
+quality = quality1 + quality2 + quality3
+quality_z = cs_zscore(quality)
+signal = rev_signal * vol_inv * quality_z
+alpha = cs_scale(cs_indneut(signal, subindustry))

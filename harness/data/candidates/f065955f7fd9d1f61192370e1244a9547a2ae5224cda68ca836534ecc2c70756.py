@@ -1,0 +1,5 @@
+clv      = (2*close - high - low) / at_zero2nan(high - low)
+reversal = -cs_zscore(ts_mean(clv, 5))
+roe_chg  = cs_zscore(ts_mean(return_on_equity, 63) - ts_mean(return_on_equity, 252))
+lev_chg  = -cs_zscore(ts_mean(net_debt_to_shareholders_equity, 63) - ts_mean(net_debt_to_shareholders_equity, 252))
+alpha    = cs_scale(cs_indneut(reversal + roe_chg + lev_chg, industry))

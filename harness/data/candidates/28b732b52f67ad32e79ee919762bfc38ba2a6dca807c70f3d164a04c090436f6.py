@@ -1,0 +1,1 @@
+alpha = -cs_rank(ts_diff(total_liabilities, 21) / at_zero2nan(ts_delay(total_assets, 21)))

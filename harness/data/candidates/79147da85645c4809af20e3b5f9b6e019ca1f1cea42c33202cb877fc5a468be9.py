@@ -1,0 +1,11 @@
+vol = ts_std(ts_delay(ret1,1),20)
+vol_z = ts_zscore(vol,60)
+vol_z = at_nan2zero(vol_z)
+vol_z = vol_z + 1.0
+ret_lag = ts_delay(ret1,1)
+signal_raw = - ret_lag * vol_z
+signal_clean = at_nan2zero(signal_raw)
+ranked = cs_rank(signal_clean)
+z = cs_zscore(ranked)
+signal_ind = cs_indneut(z, industry)
+alpha = cs_scale(signal_ind)

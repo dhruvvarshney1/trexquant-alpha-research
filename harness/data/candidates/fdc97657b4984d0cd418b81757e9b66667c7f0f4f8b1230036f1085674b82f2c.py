@@ -1,0 +1,7 @@
+f_debt = ts_fill(total_debt)
+r_cg_debt = at_signlog(ts_norm((ts_norm(ts_norm(ts_fill(cash_generation_to_cash_requirements_ratio), 21), 63) - f_debt), 10))
+c_cg_debt = at_nan2zero(cs_zscore(cs_scale(cs_indneut(cs_rank(r_cg_debt), industry))))
+c_debt = at_nan2zero(cs_zscore(cs_scale(cs_indneut(cs_rank(ts_norm(ts_norm(f_debt, 21), 42)), industry))))
+r_oig = at_signlog(at_signlog(ts_fill(operating_income_growth)))
+c_oig = at_nan2zero(cs_zscore(cs_scale(cs_indneut(at_nan2zero(cs_zscore(cs_winsor(r_oig, 0.02, False))), industry))))
+alpha = cs_scale(cs_indneut((-1.0) * c_cg_debt - c_debt + c_oig, industry))

@@ -1,0 +1,12 @@
+vol_fh_z = cs_zscore(volume_first_hour)
+vol_fh_z = at_nan2zero(vol_fh_z)
+vol_lh_z = cs_zscore(volume_last_hour)
+vol_lh_z = at_nan2zero(vol_lh_z)
+vw_fh = return_first_hour * vol_fh_z
+vw_lh = return_last_hour * vol_lh_z
+div = vw_fh - vw_lh
+div_z = ts_zscore(div, 20)
+div_z = at_nan2zero(div_z)
+ranked = cs_rank(div_z)
+neut = cs_indneut(ranked, industry)
+alpha = -cs_scale(neut)

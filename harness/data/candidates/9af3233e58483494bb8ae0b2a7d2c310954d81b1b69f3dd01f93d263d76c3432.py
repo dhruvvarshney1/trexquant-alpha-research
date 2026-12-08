@@ -1,0 +1,6 @@
+f_debt = ts_fill(total_debt)
+c_cash = at_nan2zero(cs_zscore(cs_scale(cs_indneut(cs_rank(ts_norm(ts_fill(balance_sheet_cash_near_cash_items), 42)), industry))))
+r_dmc = ts_norm(at_signlog(ts_norm((ts_norm(ts_fill(debt_to_market_cap), 63) - f_debt), 10)), 42)
+c_dmc = at_nan2zero(cs_zscore(cs_scale(cs_indneut(cs_rank(r_dmc), industry))))
+c_debt = at_nan2zero(cs_zscore(cs_scale(cs_indneut(cs_rank(ts_norm(ts_norm(ts_norm(f_debt, 21), 21), 10)), industry))))
+alpha = cs_scale(cs_indneut(c_cash - c_dmc - c_debt, industry))

@@ -1,0 +1,2 @@
+income_signal = at_nan2zero(cs_zscore(cs_scale(cs_indneut(at_nan2zero(cs_zscore(cs_winsor(-1.0 * at_signlog(ts_zscore(ts_fill(net_income), 15)), 0.02, False))), industry))))
+alpha = cs_scale(cs_indneut(-income_signal, industry))

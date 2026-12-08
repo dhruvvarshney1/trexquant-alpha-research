@@ -1,0 +1,8 @@
+f_invta = ts_fill(inventory_to_total_assets_ratio)
+r_inv = at_signlog(ts_norm((ts_norm(ts_norm(ts_mean_exp((-1.0 * (ts_fill(inventories))), 21, 0.10), 42), 126) - ts_fill(cash_and_investments_to_current_assets_pct)), 10))
+c_inv = at_nan2zero(cs_zscore(cs_scale(cs_indneut(at_nan2zero(cs_zscore(cs_winsor(r_inv, 0.02, False))), industry))))
+r_ebit_g = (ts_fill(ebit_year_over_year_growth) / at_zero2nan(f_invta))
+c_ebit_g = at_nan2zero(cs_zscore(cs_scale(cs_indneut(at_nan2zero(cs_zscore(cs_winsor(r_ebit_g, 0.02, False))), industry))))
+r_opex = (at_signlog(days_until_next_monthly_options_expiration) / at_zero2nan(f_invta))
+c_opex = at_nan2zero(cs_zscore(cs_scale(cs_indneut(at_nan2zero(cs_zscore(cs_winsor(r_opex, 0.02, False))), industry))))
+alpha = cs_scale(cs_indneut(c_inv + c_ebit_g - c_opex, industry))

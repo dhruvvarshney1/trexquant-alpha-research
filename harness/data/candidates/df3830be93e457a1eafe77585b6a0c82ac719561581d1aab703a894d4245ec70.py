@@ -1,0 +1,1 @@
+alpha = cs_zscore(-ret10) * cs_rank(ts_std(ret1, 21))

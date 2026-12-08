@@ -1,0 +1,9 @@
+cfo_lag = ts_delay(cash_from_operations, 1)
+mktcap_lag = ts_delay(mktcap, 1)
+cf_yield = cfo_lag / (mktcap_lag + 1e-12)
+signal_raw = cf_yield
+signal_raw = at_nan2zero(signal_raw)
+ranked = cs_rank(signal_raw)
+z = cs_zscore(ranked)
+ind_neutral = cs_indneut(z, industry)
+alpha = cs_scale(ind_neutral)

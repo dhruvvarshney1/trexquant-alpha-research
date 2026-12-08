@@ -1,0 +1,1 @@
+alpha = cs_scale(cs_indneut(cs_rank(ts_zscore(at_nan2zero(ts_fill(cash_from_operations) / (mktcap + 1.0)), 60)), industry))

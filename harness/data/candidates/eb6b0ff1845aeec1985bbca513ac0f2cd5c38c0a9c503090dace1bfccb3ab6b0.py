@@ -1,0 +1,13 @@
+short_mom = cs_rank(ts_delay(ret5,1))
+med_mom = cs_rank(ts_delay(ret20,1))
+raw = short_mom - med_mom
+raw_lag = ts_delay(raw,2)
+vol = ts_std(ts_delay(ret5,1),20)
+vol_lag = ts_delay(vol,2)
+adj = raw_lag / (vol_lag + 1e-12)
+adj_clean = at_nan2zero(adj)
+ranked = cs_rank(adj_clean)
+z = cs_zscore(ranked)
+z_lag = ts_delay(z,1)
+signal_ind = cs_indneut(z_lag, sector)
+alpha = cs_scale(signal_ind)

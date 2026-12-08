@@ -1,0 +1,1 @@
+alpha = cs_scale(cs_indneut(at_nan2zero(cs_zscore(cs_winsor(ts_mean_exp(ts_norm(skew_return_first_hour, 60), 20, 0.10), 0.02, False))), industry))

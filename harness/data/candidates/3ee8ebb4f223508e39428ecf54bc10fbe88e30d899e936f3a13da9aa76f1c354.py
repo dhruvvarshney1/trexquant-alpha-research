@@ -1,0 +1,6 @@
+amihud = ts_mean(ret1 * ret1, 5) / (at_zero2nan(ts_mean(close * volume, 5)) + 1e-6)
+a = cs_zscore(at_signlog(amihud))
+b = cs_zscore(ts_corr_binary(ret1, ret1_vix, 5))
+c = cs_zscore(ts_corr_binary(ret1, ret1_gld, 5))
+combined = at_zero2nan(at_nan2zero(a) - at_nan2zero(b) - at_nan2zero(c))
+alpha = cs_scale(cs_indneut(combined, industry))

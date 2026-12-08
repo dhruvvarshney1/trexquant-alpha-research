@@ -1,0 +1,12 @@
+short_mom = ts_delay(ret5,5)
+med_mom = ts_delay(ret20,5)
+mom_rev_raw = - short_mom * med_mom
+mom_rev_raw = at_nan2zero(mom_rev_raw)
+vol = ts_std(ts_delay(ret1,1),20)
+vol = at_nan2zero(vol)
+signal_raw = mom_rev_raw / (vol + 1e-12)
+signal_clean = at_nan2zero(signal_raw)
+ranked = cs_rank(signal_clean)
+z = cs_zscore(ranked)
+signal_ind = cs_indneut(z, industry)
+alpha = cs_scale(signal_ind)

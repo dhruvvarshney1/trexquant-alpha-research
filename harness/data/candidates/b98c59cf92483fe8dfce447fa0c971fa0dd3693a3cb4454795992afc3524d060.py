@@ -1,0 +1,6 @@
+friday_mom = cs_zscore(ts_mean(ret1, 20)) * (-cs_zscore(at_signlog(mktcap)))
+vwap_fade = cs_zscore(-at_nan2zero((close_price_last_hour - vwap_last_hour) / at_zero2nan(vwap_last_hour)))
+friday_signal = at_zero2nan(at_nan2zero(friday_mom) + at_nan2zero(vwap_fade))
+monday_signal = at_zero2nan(cs_indneut(cs_rank(-trading_days_until_next_earnings_announcement) - 1.5, industry))
+default = at_nan2zero(cs_zscore(cs_indneut(cs_rank(ts_zscore(at_nan2zero(ts_fill(cash_from_operations) / at_zero2nan(mktcap)), 60)), industry)))
+alpha = np.where(day_of_the_week == 5, friday_signal,np.where(day_of_the_week == 1, monday_signal,np.where(trading_days_until_next_earnings_announcement <= 0, default, default)))

@@ -1,0 +1,164 @@
+# Eight mid-range submitted alphas (excluding 282852, 357863, 357853)
+# All passed submission. Pool of 105 submitted: median IR 0.089 (quartiles 0.079 / 0.099).
+# Stats are from the TrexSim submission runs. IR = daily mean / std of PnL (x15.9 for annual Sharpe).
+# Keep private: platform data and field names.
+
+#================================================================================================
+# 1. 374762  ·  Last-hour skewness  ·  Family A · Closing pressure / last hour
+#================================================================================================
+# Long stocks whose minute returns in the last hour were right-skewed (sharp up-moves into the
+# close), short the left-skewed ones.
+# IR 0.094 | annual return 4.9% | turnover 1.42 | max drawdown 8.3% | IR/sqrt(TVR) 0.078
+# IR by thirds 0.083 / 0.149 / 0.064 | positive years 14/15 | sample 2007-2021, 3727 days
+# Settings: US:TOP1000, delay 0, industry neutralisation, lookback 300
+
+alpha = skew_return_last_hour
+
+#================================================================================================
+# 2. 357819  ·  Residual reversal inside the earnings window  ·  Family B · Earnings-window reversal
+#================================================================================================
+# Fades the part of the 5-day price move a short rolling regression cannot explain. The z-scored
+# window mask bets strongly in the 9 days before earnings and mildly the other way outside it.
+# IR 0.090 | annual return 7.8% | turnover 1.17 | max drawdown 6.6% | IR/sqrt(TVR) 0.083
+# IR by thirds 0.114 / 0.119 / 0.049 | positive years 15/16 | sample 2006-2021, 3959 days
+# Settings: US:TOP1000, delay 0, industry neutralisation, lookback 10
+
+def _rb(y, x, d):
+    mx = ts_mean(x, d)
+    my = ts_mean(y, d)
+    return (ts_mean(x * y, d) - mx * my) / at_zero2nan(ts_mean(x * x, d) - mx * mx)
+def ts_regression_resid(y, x, d):
+    return (y - ts_mean(y, d)) - _rb(y, x, d) * (x - ts_mean(x, d))
+price_residual     = ts_regression_resid(close, ts_delay(close, 3), 5)
+residual_reversal  = -cs_zscore(cs_indneut(cs_winsor(price_residual, 0.02, True), industry))
+days_to_earnings   = trading_days_until_next_earnings_announcement
+in_earnings_window = (days_to_earnings <= 9).astype('float')
+alpha              = residual_reversal * cs_zscore(in_earnings_window)
+
+#================================================================================================
+# 3. 357814  ·  Friday momentum / earnings proximity / cash-flow yield  ·  Family D · Calendar state switch
+#================================================================================================
+# Switches signal by day: Fridays -> 20-day momentum x smallness (momentum in small caps,
+# reversal in large); within 3 days of earnings -> long the stocks closest to reporting;
+# otherwise -> 30-day rank of cash-flow yield.
+# IR 0.081 | annual return 9.7% | turnover 1.15 | max drawdown 14.3% | IR/sqrt(TVR) 0.076
+# IR by thirds 0.044 / 0.069 / 0.115 | positive years 13/16 | sample 2006-2021, 3959 days
+# Settings: US:TOP1000, delay 0, industry neutralisation, lookback 50
+
+cashflow_yield     = ts_rank(ts_fill(cash_from_operations) / at_zero2nan(mktcap), 30)
+earnings_proximity = cs_indneut(cs_rank(-trading_days_until_next_earnings_announcement) - 1.5, industry)
+is_friday          = (day_of_the_week == 5).astype('float')
+friday_momentum    = cs_zscore(ts_mean(ret1, 20)) * (-cs_zscore(at_signlog(mktcap)))
+friday_signal      = at_zero2nan(friday_momentum * is_friday)
+alpha              = np.where(day_of_the_week == 5, friday_signal,
+                       np.where(trading_days_until_next_earnings_announcement <= 3, earnings_proximity, cashflow_yield))
+
+#================================================================================================
+# 4. 357844  ·  Quality plus close-location reversal  ·  Family E · Quality and defensive tilts
+#================================================================================================
+# Equal-weight sum of a quality score (high ROE, low net debt) and a reversal of where the close
+# sat in the day's range over 3 days.
+# IR 0.087 | annual return 8.4% | turnover 0.61 | max drawdown 14.3% | IR/sqrt(TVR) 0.111
+# IR by thirds 0.146 / 0.095 / 0.047 | positive years 13/14 | sample 2008-2021, 3477 days
+# Settings: US:TOP1000, delay 0, industry neutralisation, lookback 300
+
+clv          = ((close - low) - (high - close)) / at_zero2nan(high - low)
+clv_reversal = -(cs_rank(ts_mean(clv, 3)) - 1.5)
+quality      = cs_rank(return_on_equity) - cs_rank(net_debt_to_shareholders_equity)
+alpha        = cs_zscore(quality) + cs_zscore(clv_reversal)
+
+#================================================================================================
+# 5. 357816  ·  Volume shock minus price shock  ·  Family F · Volume and price dislocation
+#================================================================================================
+# Long stocks with unusual volume but an ordinary price move; short stocks with a big move (vs
+# their own volatility) on ordinary volume.
+# IR 0.085 | annual return 6.3% | turnover 1.25 | max drawdown 13.1% | IR/sqrt(TVR) 0.076
+# IR by thirds 0.156 / 0.105 / 0.017 | positive years 14/15 | sample 2007-2021, 3727 days
+# Settings: US:TOP1000, delay 0, industry neutralisation, lookback 300
+
+price_shock  = cs_rank(np.abs(ret1) / at_zero2nan(ts_std(ret1, 20))) - 1.5
+volume_shock = cs_rank(volume / at_zero2nan(ts_mean(volume, 20))) - 1.5
+alpha        = volume_shock - price_shock
+
+#================================================================================================
+# 6. 294434  ·  WorldQuant #20  ·  Family G · WorldQuant 101
+#================================================================================================
+# Fades opening gaps: short stocks that open above yesterday's high, close and low, long those
+# that open below. Needs the helper block, included below.
+# IR 0.080 | annual return 7.3% | turnover 1.37 | max drawdown 10.7% | IR/sqrt(TVR) 0.068
+# IR by thirds 0.068 / 0.165 / 0.053 | positive years 13/15 | sample 2007-2021, 3727 days
+# Settings: US:TOP1000, delay 0, industry neutralisation, lookback 300
+
+returns = ret1
+vwap = (high + low + close) / 3.0
+cap = mktcap
+Ts_Rank = ts_rank
+def _f(a): return np.asarray(a, dtype=np.float32)
+def rank(x): return cs_rank(_f(x))
+def delay(x, d): return ts_delay(_f(x), int(round(d)))
+def delta(x, d): return ts_diff(_f(x), int(round(d)))
+def stddev(x, d): return ts_std(_f(x), int(round(d)))
+def sum(x, d): return ts_sum(_f(x), int(round(d)))
+def correlation(x, y, d): return ts_corr_binary(_f(x), _f(y), int(round(d)))
+def covariance(x, y, d):
+    d = int(round(d)); return ts_corr_binary(_f(x), _f(y), d) * ts_std(_f(x), d) * ts_std(_f(y), d)
+def scale(x, a=1.0):
+    x = _f(x); s = np.nansum(np.abs(x), axis=0, keepdims=True); s = np.where(s == 0, np.nan, s)
+    return a * x / s
+def signedpower(x, a): x = _f(x); return np.sign(x) * (np.abs(x) ** a)
+SignedPower = signedpower
+def decay_linear(x, d):
+    x = _f(x); d = int(round(d))
+    if d < 1: d = 1
+    out = 0.0
+    for j in range(d): out = out + (d - j) * ts_delay(x, j)
+    return out / (d * (d + 1) / 2.0)
+def IndNeutralize(x, g): return cs_indneut(_f(x), g)
+indneutralize = IndNeutralize
+def product(x, d):
+    x = _f(x); d = int(round(d)); out = ts_delay(x, 0) * 1.0
+    for j in range(1, d): out = out * ts_delay(x, j)
+    return out
+def ts_argmax(x, d):
+    x = _f(x); d = int(round(d)); m = ts_max(x, d); out = np.full(x.shape, np.nan)
+    for j in range(d):
+        hit = (ts_delay(x, j) == m); out = np.where(np.isnan(out) & hit, float(j), out)
+    return out
+def ts_argmin(x, d):
+    x = _f(x); d = int(round(d)); m = ts_min(x, d); out = np.full(x.shape, np.nan)
+    for j in range(d):
+        hit = (ts_delay(x, j) == m); out = np.where(np.isnan(out) & hit, float(j), out)
+    return out
+Ts_ArgMax = ts_argmax
+Ts_ArgMin = ts_argmin
+def sign(x): return np.sign(_f(x))
+Sign = sign
+def log(x): return np.log(np.abs(_f(x)) + 1e-12)
+Log = log
+def abs(x): return np.abs(_f(x))
+def min(a, b): return np.minimum(_f(a), _f(b))
+def max(a, b): return np.maximum(_f(a), _f(b))
+alpha = (((-1*rank((open-delay(high,1))))*rank((open-delay(close,1))))*rank((open-delay(low,1))))
+
+#================================================================================================
+# 7. 281911  ·  Composite, 4 legs  ·  Family H · Fundamental-intraday composite
+#================================================================================================
+# Adds four standardised legs: persistent intraday flow (first-hour x last-hour returns), cash-
+# to-assets vs its own history, a debt trend, and 20-day return x cash generation.
+# IR 0.094 | annual return 6.9% | turnover 0.53 | max drawdown 6.2% | IR/sqrt(TVR) 0.129
+# IR by thirds 0.111 / 0.079 / 0.092 | positive years 13/15 | sample 2007-2021, 3727 days
+# Settings: US:TOP1000, delay 0, industry neutralisation, lookback 300
+
+alpha = cs_scale(cs_indneut(at_nan2zero(cs_zscore(cs_scale(cs_indneut(at_nan2zero(cs_zscore(cs_winsor(ts_mean_exp((ts_mean_exp((return_first_hour*ts_mean_exp((return_first_hour*return_last_hour),63,0.05)),5,0.40)*(return_last_hour*at_signlog((skew_return_first_hour+std_dev_return_last_hour)))),15,0.13),0.02,False))),industry)))) + at_nan2zero(cs_zscore(cs_scale(cs_indneut(at_nan2zero(cs_zscore(cs_winsor(ts_norm(ts_norm(ts_norm(ts_fill(cash_to_total_assets_ratio),5),10),8),0.02,False))),industry)))) + at_nan2zero(cs_zscore(cs_scale(cs_indneut(cs_rank(ts_norm((ts_norm(ts_norm(ts_fill(total_debt),10),250)-ts_fill(cash_and_investments_to_current_assets_pct)),10)),industry)))) + at_nan2zero(cs_zscore(cs_scale(cs_indneut(cs_rank((ret20*ts_fill(cash_generation_to_cash_requirements_ratio))),industry)))), industry))
+
+#================================================================================================
+# 8. 282837  ·  Composite, 4 legs  ·  Family H · Fundamental-intraday composite
+#================================================================================================
+# Adds a 126-day debt trend, cash-flow coverage of liabilities, cash ratio plus taxes paid, and
+# subtracts an earnings-yield / leverage leg. Positive in all 14 years.
+# IR 0.089 | annual return 5.0% | turnover 0.34 | max drawdown 5.9% | IR/sqrt(TVR) 0.152
+# IR by thirds 0.093 / 0.100 / 0.080 | positive years 14/14 | sample 2008-2021, 3476 days
+# Settings: US:TOP1000, delay 0, industry neutralisation, lookback 300
+
+alpha = cs_scale(cs_indneut(at_nan2zero(cs_zscore((cs_scale(cs_indneut(cs_rank(ts_norm((ts_norm(ts_norm(ts_mean(ts_norm(ts_norm(ts_fill(total_debt),10),126),42),126),126)-ts_fill(cash_and_investments_to_current_assets_pct)),10)),industry))))) + at_nan2zero(cs_zscore((cs_scale(cs_indneut(cs_rank(ts_norm(ts_norm((ts_fill(cash_flow_to_total_liabilities)-ts_fill(cash_and_investments_to_current_assets_pct)),10),10)),industry))))) + at_nan2zero(cs_zscore(cs_scale(cs_indneut(at_nan2zero(cs_zscore(cs_winsor(ts_norm(ts_norm((ts_norm(ts_mean(ts_mean_exp(ts_sum((ts_fill(cash_ratio)+ts_fill(income_tax_expenses)),250),15,0.13),42),126)-ts_fill(cash_and_investments_to_current_assets_pct)),10),3),0.02,False))),industry)))) + -at_nan2zero(cs_zscore(cs_scale(cs_indneut(cs_rank(at_signlog(ts_norm((ts_norm((ts_norm(ts_fill(earnings_yield),42)+ts_fill(current_assets_to_total_assets_ratio)),21)-ts_fill(total_debt)),10))),industry)))), industry))
+

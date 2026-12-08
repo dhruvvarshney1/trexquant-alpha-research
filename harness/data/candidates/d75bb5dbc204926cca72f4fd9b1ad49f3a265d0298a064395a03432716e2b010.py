@@ -1,0 +1,10 @@
+first_ret = ts_delay(return_first_hour,1)
+last_ret = ts_delay(return_last_hour,1)
+raw = first_ret - last_ret
+vol = ts_std(ts_delay(std_dev_return_last_hour,1),20)
+adj = raw / (vol + 1e-12)
+adj_clean = at_nan2zero(adj)
+ranked = cs_rank(adj_clean)
+z = cs_zscore(ranked)
+signal_ind = cs_indneut(z, industry)
+alpha = cs_scale(signal_ind)

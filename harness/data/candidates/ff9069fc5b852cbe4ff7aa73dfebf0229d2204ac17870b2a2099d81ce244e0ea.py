@@ -1,0 +1,15 @@
+countdown = trading_days_until_next_earnings_announcement
+event_proxy = 20 - countdown
+event_proxy = cs_winsor(event_proxy, 0, 20)
+event_proxy_z = ts_zscore(event_proxy, 20)
+event_proxy_z = at_nan2zero(event_proxy_z)
+vol = ts_std(ts_delay(ret1, 1), 20)
+vol = vol + 1e-12  # avoid division by zero
+ret_lag = ts_delay(ret1, 5)
+ret_adj = ret_lag / vol
+signal_raw = - ret_adj * event_proxy_z
+signal_clean = at_nan2zero(signal_raw)
+ranked = cs_rank(signal_clean)
+z = cs_zscore(ranked)
+signal_ind = cs_indneut(z, industry)
+alpha = cs_scale(signal_ind)

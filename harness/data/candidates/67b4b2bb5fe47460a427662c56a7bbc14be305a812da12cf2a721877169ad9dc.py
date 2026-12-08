@@ -1,0 +1,1 @@
+alpha = cs_rank(retained_earnings_to_total_liabilities_and_equity)

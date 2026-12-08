@@ -1,0 +1,12 @@
+vol_imbalance_numer = volume_first_hour - volume_last_hour
+vol_imbalance_denom = volume_first_hour + volume_last_hour + 1e-12
+vol_imbalance = vol_imbalance_numer / vol_imbalance_denom
+vol_imbalance_rank = cs_rank(vol_imbalance)
+vol_imbalance_z = cs_zscore(vol_imbalance_rank)
+vol_imbalance_z = at_nan2zero(vol_imbalance_z)
+ret_diff = return_first_hour - ts_delay(return_last_hour, 1)
+ret_diff_z = ts_zscore(ret_diff, 20)
+ret_diff_z = at_nan2zero(ret_diff_z)
+signal_raw = ret_diff_z * vol_imbalance_z
+signal_lag = ts_delay(signal_raw, 1)
+alpha = cs_scale(cs_indneut(signal_lag, subindustry))

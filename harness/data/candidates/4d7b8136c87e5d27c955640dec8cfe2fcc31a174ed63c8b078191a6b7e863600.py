@@ -1,0 +1,1 @@
+alpha = cs_rank(ts_mean((high - low) / at_zero2nan(close), 60) / at_zero2nan(ts_mean((high - low) / at_zero2nan(close), 10)))

@@ -1,0 +1,14 @@
+vol = ts_std(return_first_hour, 20)
+vol_safe = vol + 1e-12
+vwap_diff = vwap_first_hour - ts_delay(vwap_last_hour, 1)
+vwap_norm = vwap_diff / vol_safe
+vol_imbalance_numer = volume_first_hour - ts_delay(volume_last_hour, 1)
+vol_imbalance_denom = volume_first_hour + ts_delay(volume_last_hour, 1) + 1e-12
+vol_imbalance = vol_imbalance_numer / vol_imbalance_denom
+signal_raw = vwap_norm * vol_imbalance
+signal_raw = at_nan2zero(signal_raw)
+signal_lag = ts_delay(signal_raw, 1)
+ranked = cs_rank(signal_lag)
+z = cs_zscore(ranked)
+ind_neutral = cs_indneut(z, industry)
+alpha = cs_scale(ind_neutral)

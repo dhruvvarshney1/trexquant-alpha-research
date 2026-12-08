@@ -1,0 +1,1 @@
+alpha = ts_diff(close_price_last_hour, 5)

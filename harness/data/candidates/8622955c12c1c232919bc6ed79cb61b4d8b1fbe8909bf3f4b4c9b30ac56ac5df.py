@@ -1,0 +1,1 @@
+alpha = cs_rank(ts_mean(return_last_hour - return_first_hour, 20))

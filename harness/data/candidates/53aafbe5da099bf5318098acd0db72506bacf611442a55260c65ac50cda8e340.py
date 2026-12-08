@@ -1,0 +1,11 @@
+mom_short = ts_rank(ret1,5);
+mom_med = ts_rank(ret20,20);
+raw = mom_short - mom_med;
+raw_lag = ts_delay(raw,1);
+vol = ts_std(ret1,20);
+vol_lag = ts_delay(vol,1);
+adj = raw_lag / (vol_lag + 1e-12);
+ranked = cs_rank(adj);
+z = cs_zscore(ranked);
+z_lag = ts_delay(z,1);
+alpha = cs_scale(cs_indneut(z_lag, industry));

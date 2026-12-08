@@ -1,0 +1,17 @@
+fund_lag = ts_delay(earnings_yield,1)
+fund_mean = ts_mean(ts_delay(earnings_yield,1),20)
+fund_std = ts_std(ts_delay(earnings_yight,1),20)
+fund_z = (fund_lag - fund_mean) / (fund_std + 1e-12)
+fund_z = at_nan2zero(fund_z)
+ret_lag = ts_delay(ret1,1)
+vol_ret = ts_std(ts_delay(ret1,1),20)
+vol_ret = at_nan2zero(vol_ret)
+vol_ret = vol_ret + 1e-6
+ret_vol_adj = ret_lag / vol_ret
+ret_vol_adj = at_nan2zero(ret_vol_adj)
+signal_raw = ret_vol_adj * fund_z
+signal_clean = at_nan2zero(signal_raw)
+ranked = cs_rank(signal_clean)
+z = cs_zscore(ranked)
+signal_ind = cs_indneut(z, industry)
+alpha = cs_scale(signal_ind)

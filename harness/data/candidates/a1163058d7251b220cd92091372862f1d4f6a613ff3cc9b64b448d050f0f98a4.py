@@ -1,0 +1,6 @@
+working_capital_ratio = ts_fill(non_cash_working_capital) / ts_fill(total_assets)
+working_capital_signal = -cs_indneut(cs_rank(ts_mean_exp(ts_norm(working_capital_ratio, 126), 20, 0.10)), industry)
+cash_spread = ts_fill(cash_ratio) - ts_fill(cash_and_investments_to_current_assets_pct)
+cash_ratio_signal = cs_indneut(cs_rank(ts_mean_exp(ts_norm(cash_spread, 126), 20, 0.10)), industry)
+combined = at_zero2nan(2 * at_nan2zero(working_capital_signal) + at_nan2zero(cash_ratio_signal))
+alpha = cs_scale(cs_indneut(combined, industry))

@@ -1,0 +1,5 @@
+price_shock = ts_mean_exp(ts_mean(at_signsqrt(ret1 * ret1), 5) / at_zero2nan(ts_std(ret1, 20)), 15, 0.1)
+volume_shock = ts_mean_exp(ts_mean(volume, 5) / at_zero2nan(ts_mean(volume, 20)), 15, 0.1)
+shock = at_zero2nan(volume_shock) - at_zero2nan(price_shock)
+shock = cs_winsor(shock, 0.02, False)
+alpha = cs_scale(cs_indneut(at_nan2zero(cs_zscore(shock)), industry))

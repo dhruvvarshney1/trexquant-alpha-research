@@ -1,0 +1,15 @@
+vol_avg = ts_mean(volume, lookback)
+vol_first_ratio = volume_first_hour / (vol_avg + 1e-12)
+vol_last_ratio = volume_last_hour / (vol_avg + 1e-12)
+vol_first_ratio = at_nan2zero(vol_first_ratio)
+vol_last_ratio = at_nan2zero(vol_last_ratio)
+diff = vol_first_ratio - vol_last_ratio
+diff_z = ts_zscore(diff, lookback)
+diff_z = at_nan2zero(diff_z)
+signal_raw = - diff_z
+signal_clean = at_nan2zero(signal_raw)
+ranked = cs_rank(signal_clean)
+z = cs_zscore(ranked)
+signal_ind = cs_indneut(z, industry)
+signal_lag = ts_delay(signal_ind, 1)
+alpha = cs_scale(signal_lag)

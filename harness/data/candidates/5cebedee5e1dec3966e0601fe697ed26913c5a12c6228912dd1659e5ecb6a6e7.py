@@ -1,0 +1,5 @@
+r_nd = ts_norm(at_signlog(ts_norm((ts_fill(net_income) - ts_fill(total_debt)), 10)), 42)
+c_nd = at_nan2zero(cs_zscore(cs_scale(cs_indneut(cs_rank(r_nd), industry))))
+r_vol_inv = (at_signlog(std_dev_return_first_hour) / at_zero2nan(ts_fill(inventory_to_total_assets_ratio)))
+c_vol_inv = at_nan2zero(cs_zscore(cs_scale(cs_indneut(at_nan2zero(cs_zscore(cs_winsor(r_vol_inv, 0.02, False))), industry))))
+alpha = cs_scale(cs_indneut((-1.0) * (c_nd + c_vol_inv), industry))

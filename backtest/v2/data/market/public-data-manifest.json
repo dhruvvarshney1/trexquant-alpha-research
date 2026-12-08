@@ -1,0 +1,256 @@
+{
+  "title": "TREXSIM real-data local bundle",
+  "dateRange": {
+    "startInclusive": "2009-01-01",
+    "endExclusive": "2022-01-01"
+  },
+  "retrievedAt": "2026-10-09T08:14:12.802Z",
+  "sources": [
+    {
+      "name": "Yahoo Finance",
+      "type": "unofficial public historical chart endpoint",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/{symbol}",
+      "documentation": "https://finance.yahoo.com/",
+      "licenseNote": "Review Yahoo Finance terms and data-use permissions; this project does not grant a data licence."
+    },
+    {
+      "name": "FRED",
+      "type": "public CSV download",
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv",
+      "documentation": "https://fredhelp.stlouisfed.org/fred/data/downloading/using-the-download-data-link/",
+      "licenseNote": "FRED series may have individual source/attribution terms; check each series page."
+    }
+  ],
+  "sectorCodeLegend": {
+    "1": "Communication Services",
+    "2": "Consumer Discretionary",
+    "3": "Consumer Staples",
+    "4": "Energy",
+    "5": "Financials",
+    "6": "Health Care",
+    "7": "Industrials",
+    "8": "Information Technology",
+    "9": "Materials",
+    "10": "Real Estate",
+    "11": "Utilities"
+  },
+  "datasets": [
+    {
+      "id": "real_us_equities_2009_2021",
+      "name": "Real US liquid equities · Yahoo adjusted daily (2009–2021)",
+      "file": "real_us_equities_2009_2021.csv",
+      "format": "csv",
+      "provider": "Yahoo Finance historical chart data (unofficial public chart endpoint)",
+      "sourceUrl": "https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?period1={unix}&period2={unix}&interval=1d&events=div,splits",
+      "sourceDocumentation": "https://finance.yahoo.com/",
+      "startDate": "2009-01-01",
+      "endDateExclusive": "2022-01-01",
+      "firstDataDate": "2009-01-02",
+      "lastDataDate": "2021-12-31",
+      "symbols": [
+        "AAPL",
+        "MSFT",
+        "AMZN",
+        "JPM",
+        "JNJ",
+        "KO",
+        "XOM",
+        "WMT",
+        "DIS",
+        "IBM",
+        "PG",
+        "NVDA"
+      ],
+      "benchmarkSymbol": "SPY",
+      "sectorCodes": {
+        "1": "Communication Services",
+        "2": "Consumer Discretionary",
+        "3": "Consumer Staples",
+        "4": "Energy",
+        "5": "Financials",
+        "6": "Health Care",
+        "7": "Industrials",
+        "8": "Information Technology",
+        "9": "Materials",
+        "10": "Real Estate",
+        "11": "Utilities"
+      },
+      "columns": [
+        "date",
+        "security",
+        "open",
+        "high",
+        "low",
+        "close",
+        "volume",
+        "ret1",
+        "ret5",
+        "ret10",
+        "ret20",
+        "sector",
+        "ret1_spy"
+      ],
+      "records": 39276,
+      "adjustedPriceMethod": "Yahoo adjclose / quote.close ratio applied to OHLC; close = adjclose; ret1/5/10/20 derived from adjclose.",
+      "pointInTimeConstituents": false,
+      "limitations": [
+        "Curated present-day liquid survivors, not a point-in-time index constituent universe. Survivorship and selection bias are substantial; this is a real-data plumbing / formula-research example, not an investable historical universe.",
+        "Yahoo chart endpoint is unofficial and may change or rate-limit. Verify Yahoo Finance terms/licensing for your intended use; no entitlement is implied by this downloader.",
+        "Yahoo's current adjusted history can be revised after corporate actions. Return series is dividend/split adjusted; price-level factors can inherit retrospective adjustment scaling.",
+        "sector is a static broad sector code assigned to these tickers for research convenience; it is not point-in-time and must not be treated as historical classifications."
+      ],
+      "retrievalTimestamp": "2026-10-09T08:14:07.980Z",
+      "rowsWritten": 39276
+    },
+    {
+      "id": "real_us_etfs_2009_2021",
+      "name": "Real US ETFs · Yahoo adjusted daily (2009–2021)",
+      "file": "real_us_etfs_2009_2021.csv",
+      "format": "csv",
+      "provider": "Yahoo Finance historical chart data (unofficial public chart endpoint)",
+      "sourceUrl": "https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?period1={unix}&period2={unix}&interval=1d&events=div,splits",
+      "sourceDocumentation": "https://finance.yahoo.com/",
+      "startDate": "2009-01-01",
+      "endDateExclusive": "2022-01-01",
+      "firstDataDate": "2009-01-02",
+      "lastDataDate": "2021-12-31",
+      "symbols": [
+        "SPY",
+        "QQQ",
+        "IWM",
+        "DIA",
+        "EFA",
+        "EEM",
+        "GLD",
+        "TLT",
+        "XLF",
+        "XLE"
+      ],
+      "benchmarkSymbol": "SPY",
+      "sectorCodes": null,
+      "columns": [
+        "date",
+        "security",
+        "open",
+        "high",
+        "low",
+        "close",
+        "volume",
+        "ret1",
+        "ret5",
+        "ret10",
+        "ret20",
+        "ret1_spy"
+      ],
+      "records": 32730,
+      "adjustedPriceMethod": "Yahoo adjclose / quote.close ratio applied to OHLC; close = adjclose; ret1/5/10/20 derived from adjclose.",
+      "pointInTimeConstituents": false,
+      "limitations": [
+        "Curated present-day liquid survivors, not a point-in-time index constituent universe. Survivorship and selection bias are substantial; this is a real-data plumbing / formula-research example, not an investable historical universe.",
+        "Yahoo chart endpoint is unofficial and may change or rate-limit. Verify Yahoo Finance terms/licensing for your intended use; no entitlement is implied by this downloader.",
+        "Yahoo's current adjusted history can be revised after corporate actions. Return series is dividend/split adjusted; price-level factors can inherit retrospective adjustment scaling.",
+        "The ETF list is curated retrospectively; current symbols/funds are not a point-in-time surviving ETF universe."
+      ],
+      "retrievalTimestamp": "2026-10-09T08:14:11.722Z",
+      "rowsWritten": 32730
+    },
+    {
+      "id": "real_fred_macro_2009_2021",
+      "name": "FRED US macro observations · 2009–2021 (context only)",
+      "file": "real_fred_macro_2009_2021.csv",
+      "format": "csv",
+      "provider": "Federal Reserve Bank of St. Louis — FRED public CSV download",
+      "sourceUrl": "https://fred.stlouisfed.org/graph/fredgraph.csv?id={FRED_SERIES_ID}&cosd={start}&coed={end}",
+      "sourceDocumentation": "https://fredhelp.stlouisfed.org/fred/data/downloading/using-the-download-data-link/",
+      "startDate": "2009-01-01",
+      "endDateExclusive": "2022-01-01",
+      "firstDataDate": "2009-01-01",
+      "lastDataDate": "2021-12-31",
+      "symbols": [
+        "US_MACRO"
+      ],
+      "series": {
+        "CPIAUCSL": {
+          "field": "cpi_all_urban_consumers",
+          "sourceUrl": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCSL&cosd=2009-01-01&coed=2021-12-31",
+          "observations": 156,
+          "firstDate": "2009-01-01",
+          "lastDate": "2021-12-01"
+        },
+        "LNS14000024": {
+          "field": "unemployment_rate_20plus_nsa",
+          "sourceUrl": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=LNS14000024&cosd=2009-01-01&coed=2021-12-31",
+          "observations": 156,
+          "firstDate": "2009-01-01",
+          "lastDate": "2021-12-01"
+        },
+        "FEDFUNDS": {
+          "field": "fed_funds_rate",
+          "sourceUrl": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=FEDFUNDS&cosd=2009-01-01&coed=2021-12-31",
+          "observations": 156,
+          "firstDate": "2009-01-01",
+          "lastDate": "2021-12-01"
+        },
+        "DGS10": {
+          "field": "treasury_10y_yield",
+          "sourceUrl": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10&cosd=2009-01-01&coed=2021-12-31",
+          "observations": 3253,
+          "firstDate": "2009-01-02",
+          "lastDate": "2021-12-31"
+        },
+        "VIXCLS": {
+          "field": "close_vix",
+          "sourceUrl": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=VIXCLS&cosd=2009-01-01&coed=2021-12-31",
+          "observations": 3273,
+          "firstDate": "2009-01-02",
+          "lastDate": "2021-12-31"
+        },
+        "INDPRO": {
+          "field": "industrial_production_index",
+          "sourceUrl": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=INDPRO&cosd=2009-01-01&coed=2021-12-31",
+          "observations": 156,
+          "firstDate": "2009-01-01",
+          "lastDate": "2021-12-01"
+        },
+        "GDPC1": {
+          "field": "real_gdp_chained_2017_usd",
+          "sourceUrl": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=GDPC1&cosd=2009-01-01&coed=2021-12-31",
+          "observations": 52,
+          "firstDate": "2009-01-01",
+          "lastDate": "2021-10-01"
+        },
+        "DCOILWTICO": {
+          "field": "wti_spot_crude_oil_price",
+          "sourceUrl": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DCOILWTICO&cosd=2009-01-01&coed=2021-12-31",
+          "observations": 3212,
+          "firstDate": "2009-01-02",
+          "lastDate": "2021-12-31"
+        }
+      },
+      "columns": [
+        "date",
+        "security",
+        "cpi_all_urban_consumers",
+        "unemployment_rate_20plus_nsa",
+        "fed_funds_rate",
+        "treasury_10y_yield",
+        "close_vix",
+        "industrial_production_index",
+        "real_gdp_chained_2017_usd",
+        "wti_spot_crude_oil_price"
+      ],
+      "records": 3335,
+      "pointInTime": false,
+      "backtestable": false,
+      "limitations": [
+        "Context-only macro observations; this panel intentionally has no ret1/close and cannot be used as a portfolio-return dataset.",
+        "Rows retain each series' published observation date and native frequency; values are not forward-filled to equity dates.",
+        "FRED displays current/revised history, not a vintage snapshot of what was known at each historical timestamp. Use FRED ALFRED vintages and actual release timestamps before joining macro values into a point-in-time backtest.",
+        "LNS14000024 is a not-seasonally-adjusted 20+ unemployment series; it is kept under an explicit _nsa name rather than falsely mapped to a seasonally adjusted descriptor.",
+        "Series source/units are recorded per series in the manifest; review each FRED series page before interpreting or combining units."
+      ],
+      "retrievalTimestamp": "2026-10-09T08:14:12.802Z",
+      "rowsWritten": 3335
+    }
+  ]
+}

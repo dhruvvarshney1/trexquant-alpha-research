@@ -1,0 +1,8 @@
+f_cicap = ts_fill(cash_and_investments_to_current_assets_pct)
+r_debt = ts_norm((ts_norm(ts_norm(ts_fill(total_debt), 10), 126) - f_cicap), 10)
+c_debt = at_nan2zero(cs_zscore(cs_scale(cs_indneut(cs_rank(r_debt), industry))))
+r_tie = ts_norm((ts_norm(ts_norm((ts_rank(ts_mean_exp(ts_fill(times_interest_earned_ratio), 3, 0.50), 250) - f_cicap), 10), 126) - f_cicap), 10)
+c_tie = at_nan2zero(cs_zscore(cs_scale(cs_indneut(cs_rank(r_tie), industry))))
+r_lev_chg = ts_norm((ts_diff(ts_norm((ts_norm(ts_fill(asset_to_equity_ratio), 126) - f_cicap), 10), 1) - f_cicap), 10)
+c_lev_chg = at_nan2zero(cs_zscore(cs_scale(cs_indneut(cs_rank(r_lev_chg), industry))))
+alpha = cs_scale(cs_indneut(c_debt + c_tie + c_lev_chg, industry))

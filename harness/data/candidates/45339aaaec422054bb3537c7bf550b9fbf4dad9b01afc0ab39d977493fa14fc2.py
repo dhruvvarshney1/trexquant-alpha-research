@@ -1,0 +1,1 @@
+alpha = cs_rank(cs_zscore(ts_rank(ret20, 252)) + cs_zscore(ts_mean(volume, 20) / at_zero2nan(ts_mean(volume, 252))))

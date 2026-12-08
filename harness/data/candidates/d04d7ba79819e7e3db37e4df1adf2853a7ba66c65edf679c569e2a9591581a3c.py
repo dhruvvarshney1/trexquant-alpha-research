@@ -1,0 +1,1 @@
+alpha = (ret1_spx - ret1) * (trading_days_until_next_earnings_announcement == 1)

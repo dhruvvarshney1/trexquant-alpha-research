@@ -1,0 +1,5 @@
+short_rel = cs_indneut(ret5, industry)
+medium_rel = cs_indneut(ret20, industry)
+divergence = short_rel - ts_mean(medium_rel, 10)
+reversal = -ts_zscore(divergence, 30)
+alpha = cs_scale(cs_indneut(cs_rank(reversal), industry))

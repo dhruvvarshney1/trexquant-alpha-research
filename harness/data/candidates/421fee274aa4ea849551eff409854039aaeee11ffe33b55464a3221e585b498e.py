@@ -1,0 +1,2 @@
+balance_signal = at_nan2zero(cs_zscore(cs_scale(cs_indneut(at_nan2zero(cs_zscore(cs_winsor(ts_norm(ts_norm(ts_norm(ts_fill(current_assets_to_total_assets_ratio), 126) - ts_fill(cash_and_investments_to_current_assets_pct), 10), 8), 0.02, False))), industry))))
+alpha = cs_scale(cs_indneut(balance_signal, industry))

@@ -1,0 +1,1 @@
+alpha = cs_scale(cs_indneut(at_nan2zero(cs_zscore(cs_winsor(skew_return_last_hour, 0.02, False))), industry))

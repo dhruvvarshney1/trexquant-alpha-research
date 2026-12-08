@@ -1,0 +1,6 @@
+prev_close = at_zero2nan(ts_delay(close, 1))
+gap = at_nan2zero((open - prev_close) / at_zero2nan(prev_close))
+gap_vol = at_nan2zero(gap / at_zero2nan(ts_std(ret1, 20)))
+volume_shock = at_nan2zero(volume_first_hour / at_zero2nan(ts_mean(volume, 20)))
+raw_signal = gap_vol * cs_rank(volume_shock)
+alpha = cs_zscore(cs_indneut(cs_winsor(raw_signal, 0.01, True), industry))

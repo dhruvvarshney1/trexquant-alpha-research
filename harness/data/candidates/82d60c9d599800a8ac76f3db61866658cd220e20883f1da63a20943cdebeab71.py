@@ -1,0 +1,10 @@
+countdown = trading_days_until_next_earnings_announcement
+near_raw = 5 - countdown
+near = cs_winsor(near_raw, 0, 5)
+near = at_nan2zero(near)
+signal_raw = ret1 * near
+signal_clean = at_nan2zero(signal_raw)
+ranked = cs_rank(signal_clean)
+z = cs_zscore(ranked)
+signal_ind = cs_indneut(z, industry)
+alpha = cs_scale(signal_ind)

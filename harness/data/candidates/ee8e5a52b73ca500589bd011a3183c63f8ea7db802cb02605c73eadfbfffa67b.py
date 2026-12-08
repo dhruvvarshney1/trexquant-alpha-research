@@ -1,0 +1,2 @@
+intraday_signal = at_nan2zero(cs_zscore(cs_scale(cs_indneut(cs_rank(ts_mean_exp(return_first_hour * ts_mean_exp(return_first_hour * return_last_hour, 42, 0.05), 15, 0.13)), industry))))
+alpha = cs_scale(cs_indneut(-intraday_signal, industry))

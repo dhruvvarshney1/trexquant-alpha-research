@@ -1,0 +1,2 @@
+earnings_signal = at_nan2zero(cs_zscore(cs_scale(cs_indneut(at_nan2zero(cs_zscore(cs_winsor(at_signlog(ts_fill(operating_income)) / at_zero2nan(ts_fill(trailing_12_month_diluted_eps)), 0.02, False))), industry))))
+alpha = cs_scale(cs_indneut(earnings_signal, industry))

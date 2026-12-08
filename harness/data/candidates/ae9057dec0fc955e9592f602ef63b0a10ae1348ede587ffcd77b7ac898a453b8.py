@@ -1,0 +1,1 @@
+alpha = alpha = cs_indneut(cs_rank(volume / at_zero2nan(ts_mean(volume, 20))) - cs_rank(np.abs(ret1) / at_zero2nan(ts_std(ret1, 20))), industry)

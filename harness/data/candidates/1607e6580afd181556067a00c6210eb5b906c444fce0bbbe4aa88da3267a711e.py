@@ -1,0 +1,1 @@
+alpha = -1 * ts_rank(cs_rank(low), 9)

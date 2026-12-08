@@ -1,0 +1,7 @@
+f_cicap = ts_fill(cash_and_investments_to_current_assets_pct)
+c_mom_cf = at_nan2zero(cs_zscore(cs_scale(cs_indneut(cs_rank((ret20 * ts_fill(cash_flow_to_total_liabilities))), industry))))
+r_lev = ts_norm((ts_norm(ts_fill(asset_to_equity_ratio), 126) - f_cicap), 10)
+c_lev = at_nan2zero(cs_zscore(cs_scale(cs_indneut(cs_rank(r_lev), industry))))
+r_oig_inv = (at_signlog(at_signlog(ts_fill(operating_income_growth))) / at_zero2nan(ts_fill(inventory_to_total_assets_ratio)))
+c_oig_inv = at_nan2zero(cs_zscore(cs_scale(cs_indneut(at_nan2zero(cs_zscore(cs_winsor(r_oig_inv, 0.02, False))), industry))))
+alpha = cs_scale(cs_indneut(-c_mom_cf + c_lev + c_oig_inv, industry))

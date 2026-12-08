@@ -1,0 +1,10 @@
+vol_lag = ts_delay(volume, 1)
+vol_z = ts_zscore(vol_lag, 20)
+vol_z = at_nan2zero(vol_z)
+fund_lag = ts_delay(earnings_yield, 1)
+signal_raw = - fund_lag * vol_z
+signal_clean = at_nan2zero(signal_raw)
+ranked = cs_rank(signal_clean)
+z = cs_zscore(ranked)
+signal_ind = cs_indneut(z, sector)
+alpha = cs_scale(signal_ind)

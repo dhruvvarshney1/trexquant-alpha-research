@@ -1,0 +1,9 @@
+lookback = 60
+depth_imbalance = ((close - low) - (high - close)) / at_zero2nan(high - low)
+spread_pct = (high - low) / at_zero2nan(close)
+spread_resiliency = ts_diff(spread_pct, 5) / at_zero2nan(number_of_trades_last_hour + 1e-2)
+resiliency_signal = depth_imbalance - spread_resiliency
+raw = cs_scale(cs_indneut(cs_zscore(ts_mean_exp(resiliency_signal, 5, 0.30)), subindustry))
+alpha = -raw
+# resiliency_signal_rev = spread_resiliency - depth_imbalance
+# alpha_rev2 = cs_scale(cs_indneut(cs_zscore(ts_mean_exp(resiliency_signal_rev, 5, 0.30)), subindustry))

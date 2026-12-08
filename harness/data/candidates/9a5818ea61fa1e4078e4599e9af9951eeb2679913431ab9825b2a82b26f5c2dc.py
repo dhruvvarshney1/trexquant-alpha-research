@@ -1,0 +1,6 @@
+peer_shock = cs_indneut(ts_sum(ret1, 5), subindustry)
+shock_z = ts_zscore(peer_shock, 60)
+volume_ratio = volume / at_zero2nan(ts_mean(volume, 20))
+liquidity_confirmation = cs_rank(volume_ratio)
+signal = -shock_z * (0.5 + liquidity_confirmation)
+alpha = cs_scale(cs_indneut(cs_rank(cs_winsor(signal, 0.02, False)), subindustry))

@@ -1,0 +1,1 @@
+alpha = information_ratio_first_hour - information_ratio_last_hour

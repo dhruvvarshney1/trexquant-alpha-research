@@ -1,0 +1,1 @@
+alpha = -cs_rank(ts_corr_binary(return_first_hour, return_last_hour, 60))

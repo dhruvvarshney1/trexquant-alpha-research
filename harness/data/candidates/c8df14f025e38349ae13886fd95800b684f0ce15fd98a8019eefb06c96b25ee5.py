@@ -1,0 +1,7 @@
+f_cicap = ts_fill(cash_and_investments_to_current_assets_pct)
+r_liq_sum = ts_sum((ts_fill(cash_ratio) + ts_fill(income_tax_expenses)), 250)
+r_liq = ts_norm(ts_norm((ts_norm(ts_mean(ts_mean_exp(r_liq_sum, 21, 0.10), 42), 126) - f_cicap), 10), 8)
+c_liq = at_nan2zero(cs_zscore(cs_scale(cs_indneut(at_nan2zero(cs_zscore(cs_winsor(r_liq, 0.02, False))), industry))))
+r_cg_cash = ts_norm((ts_norm(ts_mean(ts_mean_exp(ts_fill(cash_generation_to_cash_requirements_ratio), 21, 0.10), 42), 126) - f_cicap), 10)
+c_cg_cash = at_nan2zero(cs_zscore(cs_scale(cs_indneut(cs_rank(r_cg_cash), industry))))
+alpha = cs_scale(cs_indneut(c_liq + c_cg_cash, industry))

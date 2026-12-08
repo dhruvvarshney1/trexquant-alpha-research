@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink-950: #06080d;
+  --color-ink-900: #0a0e15;
+  --color-ink-850: #0e131c;
+  --color-ink-800: #131a25;
+  --color-ink-750: #182130;
+  --color-ink-700: #1e2937;
+  --color-ink-600: #2b3849;
+  --color-mist-500: #6c7a8d;
+  --color-mist-600: #55627a;
+  --color-mist-700: #3f4a5c;
+  --color-mist-400: #8b98ab;
+  --color-mist-300: #a9b6c7;
+  --color-mist-200: #c9d4e3;
+  --color-mist-100: #e9eff8;
+  --color-flare-300: #7ff3dd;
+  --color-flare-400: #45e0c4;
+  --color-flare-500: #17c9a8;
+  --color-flare-600: #0f9c83;
+  --color-pos: #3ddc97;
+  --color-neg: #ff6b81;
+  --color-warn: #ffc857;
+  --color-info: #7aa2f7;
+  --font-mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background-color: var(--color-ink-950);
+  color: var(--color-mist-200);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: rgba(69, 224, 196, 0.28);
+  color: #fff;
+}
+
+.grid-backdrop {
+  background-image:
+    linear-gradient(rgba(122, 162, 247, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(122, 162, 247, 0.045) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+.hairline {
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+*::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background: #1e2937;
+  border-radius: 999px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: #2b3849;
+}
+
+input[type="range"] {
+  accent-color: var(--color-flare-400);
+}
+
+@keyframes pulse-soft {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.pulse-soft {
+  animation: pulse-soft 2.4s ease-in-out infinite;
+}
+
+@keyframes sweep {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(320%); }
+}
+.sweep::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 30%;
+  background: linear-gradient(90deg, transparent, rgba(69, 224, 196, 0.16), transparent);
+  animation: sweep 1.5s linear infinite;
+}

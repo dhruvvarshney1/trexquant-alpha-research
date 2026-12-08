@@ -1,0 +1,8 @@
+vol20 = ts_std(ret1, 20)
+vol_change = ts_diff(vol20, 1)
+vol_change_clean = at_nan2zero(vol_change)
+signal_raw = - vol_change_clean / (vol20 + 1e-12)
+signal_raw = at_nan2zero(signal_raw)
+signal_ind = cs_indneut(signal_raw, industry)
+signal_z = cs_zscore(signal_ind)
+alpha = cs_scale(signal_z)

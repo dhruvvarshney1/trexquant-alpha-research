@@ -1,0 +1,13 @@
+wc_fill = ts_fill(non_cash_working_capital)
+ta_fill = ts_fill(total_assets)
+wc_ratio = wc_fill / ta_fill
+wc_smooth = ts_mean_exp(wc_ratio, 63, 0.05)
+wc_rank = cs_rank(wc_smooth)
+wc_neut = cs_indneut(wc_rank, industry)
+cash_fill = ts_fill(cash_and_investments_to_current_assets_pct)
+cash_smooth = ts_mean_exp(cash_fill, 63, 0.05)
+cash_rank = cs_rank(cash_smooth)
+cash_neut = cs_indneut(cash_rank, industry)
+combined = at_zero2nan(-at_nan2zero(wc_neut) + at_nan2zero(cash_neut))
+combined_neut = cs_indneut(combined, industry)
+alpha = cs_scale(combined_neut)

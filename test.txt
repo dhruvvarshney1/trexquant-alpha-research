@@ -1,0 +1,203 @@
+
+# 1. test (submission rejected):
+dev = -at_nan2zero((close_price_last_hour - vwap_last_hour) / at_zero2nan(vwap_last_hour))
+# W2: finer neutralization at the end (subindustry)
+alpha = cs_scale(cs_indneut(at_nan2zero(cs_zscore(cs_winsor(dev, 0.02, False))), subindustry))
+# IR: 0.073 (could not be submitted because correlation to the pool)
+
+# 2. test (submission rejected):
+day_range = at_zero2nan(high - low)
+relative_range = day_range / at_zero2nan(close)
+clv = (2.0 * close - high - low) / day_range
+weighted_clv = ts_mean(clv * relative_range, 3) / at_zero2nan(ts_mean(relative_range, 3))
+clv_reversal = -cs_rank(weighted_clv)
+quality = cs_rank(return_on_equity) - cs_rank(net_debt_to_shareholders_equity)
+alpha = cs_zscore(quality) + cs_zscore(clv_reversal)
+# IR: 0.084 (could not be submitted because correlation to the pool)
+
+# 3. test:
+# strategy: Smoothed upgrade of submission 1. Same closing-auction pressure thesis, but 20d EMA + industry-neutral rank to cut turnover. Expect higher ir_tvr -> passes 50% correlation override vs sub 1.
+lookback = 300
+alpha = cs_scale(cs_indneut(cs_rank(ts_mean_exp(ts_norm(skew_return_last_hour, 60), 20, 0.10)), industry))
+# IR: 0.002
+
+# 4. test:
+# strategy: First-hour skew mirror. Overnight/microstructure asymmetry vs close-auction (sub 1). Winsor wrapper to differentiate and handle fat tails.
+lookback = 300
+alpha = cs_scale(cs_indneut(at_nan2zero(cs_zscore(cs_winsor(ts_mean_exp(ts_norm(skew_return_first_hour, 60), 20, 0.10), 0.02, False))), industry))
+# IR: - 0.010
+
+# 5. test
+idio = ret1 - ret1_spx
+mom = ts_sum(idio, 63) - ts_sum(idio, 21)
+vol = ts_std(idio, 63)
+micro = cs_zscore(ts_mean(return_last_hour - return_first_hour, 10))
+signal = mom * at_nan2zero(micro) / (at_zero2nan(vol) + 1e-6)
+alpha = cs_scale(cs_indneut(cs_rank(signal), industry))
+# IR: 0.019
+
+# 6. test
+amihud = ts_mean(ret1 * ret1, 5) / (at_zero2nan(ts_mean(close * volume, 5)) + 1e-6)
+a = cs_zscore(at_signlog(amihud))
+b = cs_zscore(ts_corr_binary(ret1, ret1_vix, 5))
+c = cs_zscore(ts_corr_binary(ret1, ret1_gld, 5))
+combined = at_zero2nan(at_nan2zero(a) - at_nan2zero(b) - at_nan2zero(c))
+alpha = cs_scale(cs_indneut(combined, industry))
+# IR: 0.018
+
+# 7. test:
+# strategy: High-volume return premium (tutorial EDGE family). Long unusually-high volume, short unusually-low volume, smoothed to control turnover. Data group (volume level) orthogonal to skew + fundamentals.
+lookback = 300
+alpha = cs_scale(cs_indneut(cs_rank(ts_mean_exp(ts_norm(volume, 50), 20, 0.10)), industry))
+# IR: -0.002
+
+# 8. test:
+# strategy: Fade last-hour dislocation (close vs VWAP). Overreaction into the close reverts next session. Price-based, so partially orthogonal to skew-based sub 1.
+lookback = 300
+alpha = cs_scale(cs_indneut(cs_rank(-ts_mean_exp(ts_norm(((close_price_last_hour - vwap_last_hour) / vwap_last_hour), 20), 20, 0.10)), industry))
+# IR: 0.018
+
+# 9. test
+# strategy: 
+alpha = cs_scale(cs_indneut(at_nan2zero(cs_zscore(at_nan2zero(cs_scale(cs_indneut(cs_rank(ts_mean_exp(ts_norm(ts_fill(return_on_assets), 90), 20, 0.10)), industry))) + at_nan2zero(cs_scale(cs_indneut(cs_rank(ts_mean_exp(ts_norm(ts_fill(ebitda_margin), 90), 20, 0.10)), industry))) + at_nan2zero(cs_scale(cs_indneut(cs_rank(ts_mean_exp(ts_norm(ts_fill(sales_to_total_assets_ratio), 90), 20, 0.10)), industry))) + at_nan2zero(cs_scale(cs_indneut(cs_rank(ts_mean_exp(ts_norm(ts_fill(times_interest_earned_ratio), 90), 20, 0.10)), industry))))), industry))
+# IR: 0.025
+
+# 10. test
+# strategy:
+alpha = cs_scale(cs_indneut(at_nan2zero(cs_zscore(at_nan2zero(cs_scale(cs_indneut(at_nan2zero(cs_zscore(cs_winsor(ts_mean_exp(ts_norm(ts_fill(operating_income_growth), 90), 20, 0.10), 0.03, False))), industry))) + at_nan2zero(cs_scale(cs_indneut(at_nan2zero(cs_zscore(cs_winsor(ts_mean_exp(ts_norm(ts_fill(pretax_margin), 90), 20, 0.10), 0.03, False))), industry))) + at_nan2zero(cs_scale(cs_indneut(at_nan2zero(cs_zscore(cs_winsor(ts_mean_exp(ts_norm(ts_fill(other_assets_turnover_ratio), 90), 20, 0.10), 0.03, False))), industry))) + at_nan2zero(cs_scale(cs_indneut(at_nan2zero(cs_zscore(cs_winsor(ts_mean_exp(ts_norm(ts_fill(cash_flow_to_interest_expense_ratio), 90), 20, 0.10), 0.03, False))), industry))))), industry))
+# IR: 0.028
+
+# 11. test
+# strategy:
+alpha = cs_scale(cs_indneut(cs_rank(ts_mean_exp(at_nan2zero((ts_norm(ret5, 20) / (trading_days_until_next_earnings_announcement + 1))), 20, 0.10)), industry))
+# IR: 0.015
+
+# 12. test:
+# strategy: Raw-field analog of sub 1 on the volume dimension: skewness of last-hour trading volume = lopsided closing-auction participation; long right-skewed, short left-skewed. No smoothing - sub 1 showed heavy smoothing (60d norm + 20d EMA) destroys this fast-decaying intraday family (0.09 raw -> 0.002 smoothed).
+lookback = 300
+alpha = skew_volume_last_hour + skew_return_first_hour
+# IR: 0.038
+
+# 13. test:
+# strategy: Raw first-hour return information ratio: steady risk-adjusted accumulation in the morning session persists. Different session and measure vs sub 1, so low pool correlation; raw like the proven sub-1 construction.
+lookback = 300
+alpha = information_ratio_first_hour
+# IR: 0.008
+
+# 14. test:
+# strategy: Raw last-hour return information ratio
+lookback = 300
+alpha = information_ratio_first_hour
+# IR: -0.058
+
+# 15. test:
+# strategy: Intraday momentum tilt: long stocks whose afternoon-hour return beats their morning-hour return (closing-session pressure continuation), short the reverse. Raw difference of two dimensionless returns, no smoothing.
+lookback = 300
+alpha = return_last_hour - return_first_hour
+# IR: -0.047
+
+# 16. test:
+# strategy: Auction volume migration, light processing only (rank + industry neutrality, no temporal smoothing): long stocks whose last-hour volume dominates first-hour volume, short the reverse.
+lookback = 300
+alpha = cs_scale(cs_indneut(cs_rank(at_nan2zero(volume_last_hour / (volume_first_hour + 1.0))), industry))
+# IR: 0.039
+
+# 17. test:
+# 18. test:
+# strategy: Sub-1 family parameter sweep at short horizon: ts_norm(skew, 5) + industry-neutral rank. Tests whether mild normalization preserves the raw signal while adding neutrality. Same field as sub 1 -> expect >50% correlation, qualifies only via 20% higher ir_tvr.
+lookback = 300
+alpha = cs_scale(cs_indneut(cs_rank(ts_norm(skew_return_last_hour, 5)), industry))
+# IR: 0.012
+
+# 19. test:
+# strategy: Fundamental composite on the sub-2 architecture (per-leg industry-neutral rank, zscore, sum, outer neutralization) with 100d norms on ts_fill'd quarterly data (avoids ts_norm-12 degenerating to 0 on constant filled series): profitability (ROA), efficiency (sales/assets), solvency (retained earnings / total L+E), cash-backed earnings (CF/NI). No field overlap with sub 2.
+lookback = 300
+alpha = cs_scale(cs_indneut(at_nan2zero(cs_zscore(cs_indneut(cs_rank(ts_norm(ts_fill(return_on_assets), 100)), industry))) + at_nan2zero(cs_zscore(cs_indneut(cs_rank(ts_norm(ts_fill(sales_to_total_assets_ratio), 100)), industry))) + at_nan2zero(cs_zscore(cs_indneut(cs_rank(ts_norm(ts_fill(retained_earnings_to_total_liabilities_and_equity), 100)), industry))) + at_nan2zero(cs_zscore(cs_indneut(cs_rank(ts_norm(ts_fill(cash_flow_to_net_income_ratio), 100)), industry))), industry))
+# IR: 0.011
+
+# 20. test:
+# strategy: Shareholder-friendly composite: dividend yield (annualized cashdvd/mktcap), buybacks via negative treasury stock/mktcap and negative 63d share-count change, liquidity (quick_ratio). Long repurchasers and payers, short diluters. Share-count and payout fields untouched by the pool.
+lookback = 400
+alpha = cs_scale(cs_indneut(at_nan2zero(cs_zscore(cs_indneut(cs_rank(ts_norm(at_nan2zero(ts_sum(ts_fill(cashdvd), 250) / (mktcap + 1.0)), 100)), industry))) + at_nan2zero(cs_zscore(cs_indneut(cs_rank(ts_norm(-at_nan2zero(ts_fill(treasury_stock_amount) / (mktcap + 1.0)), 100)), industry))) + at_nan2zero(cs_zscore(cs_indneut(cs_rank(ts_norm(-at_nan2zero((shsout - ts_delay(shsout, 63)) / (shsout + 1.0)), 100)), industry))) + at_nan2zero(cs_zscore(cs_indneut(cs_rank(ts_norm(ts_fill(quick_ratio), 100)), industry))), industry))
+# IR: 0.030
+
+# 21. test:
+# strategy: Pre-earnings momentum, light processing (5d norm, no EMA): 5d return weighted by proximity to the next announcement; the heavy-smoothed version scored 0.015.
+lookback = 300
+alpha = cs_scale(cs_indneut(cs_rank(at_nan2zero(ts_norm(ret5, 5) / (trading_days_until_next_earnings_announcement + 1.0))), industry))
+# IR: -0.008
+
+# 22. test:
+# 23. test:
+# strategy: Close-vs-VWAP dislocation fade, light processing (daily rank, no smoothing): heavy version scored 0.018; testing whether the raw daily signal is stronger.
+lookback = 300
+alpha = cs_scale(cs_indneut(cs_rank(-at_nan2zero((close_price_last_hour - vwap_last_hour) / (vwap_last_hour + 1e-6))), industry))
+# IR: 0.080
+
+# 24. test
+alpha = cs_scale(cs_indneut(cs_rank(skew_return_last_hour), industry))
+# IR: 0.09 (highly correlated with first submission, but doesn't output perform it, therefore cannot be a submission)
+
+# 25. test:
+# strategy: Cash flow yield: long firms generating strong operating cash flow relative to market value (cheap on cash generation), short expensive ones. ts_fill on the quarterly field, 60d time-series zscore, industry-neutralized rank/scale wrapper. Possible correlation with sub 2's earnings-yield leg - check before submitting.
+lookback = 300
+alpha = cs_scale(cs_indneut(cs_rank(ts_zscore(at_nan2zero(ts_fill(cash_from_operations) / (mktcap + 1.0)), 60)), industry))
+# IR: 0.044
+
+# 26. test:
+alpha = information_ratio_first_hour - information_ratio_last_hour
+# IR: 0.046
+
+# 27. test:
+alpha = cs_scale(cs_indneut(cs_rank(skew_volume_last_hour), industry))
+# IR: 0.010
+
+# 28. test:
+# strategy: Auction trade-size (number of trades / volume, last hour) - microstructure concentration at close, same fast edge family as sub 1 but different moment (order-count vs return skew). Raw typed fields, no smoothing (smoothing killed sub 1, 0.09->0.002).
+lookback = 30
+alpha = cs_scale(cs_indneut(cs_rank(number_of_trades_last_hour / at_zero2nan(volume_last_hour)), industry))
+# IR: -0.024
+
+# 29. test:
+# strategy: Last-hour breakout intensity vs 20d realized vol baseline. Same auction-edge family as sub 1 (0.09) on a different moment (vol ratio vs skew); raw, no smoothing to preserve the fast-decay signal.
+lookback = 30
+alpha = cs_scale(cs_indneut(cs_rank(std_dev_return_last_hour / at_zero2nan(ts_std(ret1, 20))), industry))
+# IR: 0.030
+
+# 30. test:
+# strategy: Close-vs-VWAP fade (the 0.080 winner) wrapper swap: rank -> winsor-zscore. Winsor handles the fat tails of the intraday dislocation; same thesis and lookback, different wrapper to differentiate correlation.
+lookback = 30
+alpha = cs_scale(cs_indneut(at_nan2zero(cs_zscore(cs_winsor(-at_nan2zero((close_price_last_hour - vwap_last_hour) / at_zero2nan(vwap_last_hour)), 0.02, False))), industry))
+# IR: 0.077
+
+# 31. test:
+# 32. test:
+# strategy: Sub-2 slow composite rebuilt from fast-tested legs (ROA 0.025, EBITDA margin, CFO/mktcap 0.044, dividend yield 0.030). Corrects the prior torpedo leg cash_flow_to_net_income for real CFO. Per-leg indneut-rank + zscore sum + outer neutralization, ts_fill on quarterly fields.
+lookback = 300
+alpha = cs_scale(cs_indneut(at_nan2zero(cs_zscore(at_nan2zero(cs_zscore(cs_indneut(cs_rank(ts_norm(ts_fill(return_on_assets), 100)), industry))) + at_nan2zero(cs_zscore(cs_indneut(cs_rank(ts_norm(ts_fill(ebitda_margin), 100)), industry))) + at_nan2zero(cs_zscore(cs_indneut(cs_rank(ts_zscore(at_nan2zero(ts_fill(cash_from_operations) / at_zero2nan(mktcap)), 60)), industry))) + at_nan2zero(cs_zscore(cs_indneut(cs_rank(ts_norm(at_nan2zero(ts_sum(ts_fill(cashdvd), 250) / at_zero2nan(mktcap)), 100)), industry))))), industry))
+# IR: 0.027
+
+# 33. test:
+# strategy: Leverage - free-cash-flow - gross-profit quality, untouched fields (net_debt_to_ebitda, free_cash_flow, gross_profit, total_assets). Same proven sub-2 slow composite architecture, orthogonal legs to sub 2's earnings-yield/liquidity tilt.
+lookback = 300
+alpha = cs_scale(cs_indneut(at_nan2zero(cs_zscore(at_nan2zero(cs_zscore(cs_indneut(cs_rank(ts_norm(-ts_fill(net_debt_to_ebitda), 100)), industry))) + at_nan2zero(cs_zscore(cs_indneut(cs_rank(ts_zscore(at_nan2zero(ts_fill(free_cash_flow) / at_zero2nan(mktcap)), 60)), industry))) + at_nan2zero(cs_zscore(cs_indneut(cs_rank(ts_norm(ts_fill(gross_profit) / at_zero2nan(ts_fill(total_assets)), 100)), industry))))), industry))
+# IR: 0.046
+
+# 34. test:
+# strategy: Overnight gap x morning volume shock: standardized overnight return interacted with first-hour volume vs its 20d mean. Gap with volume confirmation = institutional attention/drift; industry-neutral winsor-zscore. Beta neutralization dropped - no beta/style factor fields exist for cs_factorneut.
+lookback = 30
+prev_close = at_zero2nan(ts_delay(close, 1))
+# 1. Overnight gap relative to daily volatility, divided by prev close to keep it dimensionless (open/close share CAX_ADJ_DIV_D1 adjustment, so the ratio is clean)
+overnight_gap = at_nan2zero(((open - prev_close) / prev_close) / at_zero2nan(ts_std(ret1, 20)))
+# 2. First-hour volume vs 20d mean (no 15-min granularity exists; volume_first_hour is the closest field)
+volume_shock = at_nan2zero(volume_first_hour / at_zero2nan(ts_mean(volume, 20)))
+# 3. Institutional drift signal (at_nan2zero per leg before multiplying, per combining rule)
+raw_signal = overnight_gap * volume_shock
+# 4. Winsorize + industry-neutralize + scale
+alpha = cs_scale(cs_zscore(cs_indneut(cs_winsor(raw_signal, 0.01, True), industry)))
+# IR: -0.059
+
+# 35. test:
+dev = -at_nan2zero((close_price_last_hour - vwap_last_hour) / at_zero2nan(vwap_last_hour))
+alpha = cs_scale(cs_indneut(at_nan2zero(cs_zscore(cs_winsor(dev, 0.02, False))), subindustry))
+# IR: 0.073

@@ -1,0 +1,1 @@
+alpha = cs_rank(ts_mean_exp(return_on_equity, 252, 0.1) - ts_mean(return_on_equity, 252))

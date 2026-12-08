@@ -1,0 +1,13 @@
+countdown = trading_days_until_next_earnings_announcement
+prox = -countdown
+short_mom = cs_rank(ts_delay(ret5,1))
+med_mom = cs_rank(ts_delay(ret20,1))
+raw = short_mom - med_mom
+raw_lag = ts_delay(raw,2)
+weighted_raw = raw_lag * prox
+weighted_clean = at_nan2zero(weighted_raw)
+ranked = cs_rank(weighted_clean)
+z = cs_zscore(ranked)
+z_lag = ts_delay(z,1)
+signal_ind = cs_indneut(z_lag, industry)
+alpha = cs_scale(signal_ind)

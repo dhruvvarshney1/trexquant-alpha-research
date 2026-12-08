@@ -1,0 +1,3 @@
+{"created_at": "2026-10-09T12:11:07", "name": "Volatility-Scaled Peer Dislocation", "family": "peer-stat-arb", "fingerprint": "acbd0469bfd81a93d070b265ba0e78a5995b76c879aa546a508c48913247c7a3", "status": "generated; not simulated"}
+{"created_at": "2026-10-09T12:11:07", "name": "Peer Shock Reversion with Volume State", "family": "peer-stat-arb", "fingerprint": "4912b69d3ab3872146526e5b883c146ea872bcf53b3e36039d01d1c6d46df6c8", "status": "generated; not simulated"}
+{"created_at": "2026-10-09T12:11:07", "name": "Skip-Three Peer Reversal", "family": "peer-stat-arb", "fingerprint": "11c492e94caa0af09ed5a4a8852290fd618ecfb7fb56cea09d076c3f2c1e2512", "status": "generated; not simulated"}

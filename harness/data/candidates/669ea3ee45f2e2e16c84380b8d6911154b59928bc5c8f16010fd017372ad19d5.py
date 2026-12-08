@@ -1,0 +1,1 @@
+alpha = cs_scale(cs_indneut(cs_rank(at_nan2zero(ts_norm(ret5, 5) / (trading_days_until_next_earnings_announcement + 1.0))), industry))

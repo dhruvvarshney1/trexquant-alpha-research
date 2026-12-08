@@ -1,0 +1,1 @@
+alpha = cs_scale(cs_indneut(cs_rank(at_nan2zero(volume_last_hour / (volume_first_hour + 1.0))), industry))

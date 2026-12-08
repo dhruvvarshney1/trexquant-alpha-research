@@ -1,0 +1,7 @@
+f_ni = ts_fill(net_income)
+c_mom_roa = at_nan2zero(cs_zscore(cs_scale(cs_indneut(cs_rank((ret20 * ts_fill(return_on_assets))), industry))))
+r_ni_debt = at_signlog(ts_norm(ts_norm((f_ni - ts_fill(total_debt)), 10), 10))
+c_ni_debt = at_nan2zero(cs_zscore(cs_scale(cs_indneut(cs_rank(r_ni_debt), industry))))
+r_ni_cash = at_signlog(ts_norm((ts_norm(ts_norm(ts_mean_exp(f_ni, 21, 0.10), 42), 126) - ts_fill(cash_and_investments_to_current_assets_pct)), 10))
+c_ni_cash = at_nan2zero(cs_zscore(cs_scale(cs_indneut(at_nan2zero(cs_zscore(cs_winsor(r_ni_cash, 0.02, False))), industry))))
+alpha = cs_scale(cs_indneut((-1.0) * c_mom_roa - c_ni_debt + c_ni_cash, industry))

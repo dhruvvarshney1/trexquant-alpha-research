@@ -1,0 +1,8 @@
+f_ni = ts_fill(net_income)
+r_ni_ta = ts_norm(at_signlog(ts_norm((f_ni - ts_fill(total_assets)), 10)), 42)
+c_ni_ta = at_nan2zero(cs_zscore(cs_scale(cs_indneut(cs_rank(r_ni_ta), industry))))
+r_ni_debt = at_signlog(ts_norm((ts_norm(ts_norm(at_signlog(ts_norm((f_ni - ts_fill(total_debt)), 10)), 42), 126) - ts_fill(cash_and_investments_to_current_assets_pct)), 10))
+c_ni_debt = at_nan2zero(cs_zscore(cs_scale(cs_indneut(at_nan2zero(cs_zscore(cs_winsor(r_ni_debt, 0.02, False))), industry))))
+r_oig_inv = (ts_fill(operating_income_growth) / at_zero2nan(ts_fill(inventory_to_total_assets_ratio)))
+c_oig_inv = at_nan2zero(cs_zscore(cs_scale(cs_indneut(at_nan2zero(cs_zscore(cs_winsor(r_oig_inv, 0.02, False))), industry))))
+alpha = cs_scale(cs_indneut((-1.0) * c_ni_ta + c_ni_debt + c_oig_inv, industry))

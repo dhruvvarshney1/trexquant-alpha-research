@@ -1,0 +1,10 @@
+.env
+.trexsim-browser/
+research.sqlite3*
+data/*.db*
+experiments.csv
+data/experiments.csv
+experiments.md
+data/experiments.md
+data/candidates/
+__pycache__/

@@ -1,0 +1,6 @@
+r_cta = ts_norm(ts_norm(ts_fill(cash_to_total_assets_ratio), 21), 42)
+c_cta = at_nan2zero(cs_zscore(cs_scale(cs_indneut(at_nan2zero(cs_zscore(cs_winsor(r_cta, 0.02, False))), industry))))
+r_oig_cg = (at_signlog((at_signlog(ts_fill(operating_income_growth)) / at_zero2nan(ts_fill(cash_generation_to_cash_requirements_ratio)))) / at_zero2nan(ts_fill(inventory_to_total_assets_ratio)))
+c_oig_cg = at_nan2zero(cs_zscore(cs_scale(cs_indneut(at_nan2zero(cs_zscore(cs_winsor(r_oig_cg, 0.02, False))), industry))))
+c_debt = at_nan2zero(cs_zscore(cs_scale(cs_indneut(cs_rank(ts_norm(ts_norm(ts_norm(ts_fill(total_debt), 21), 21), 10)), industry))))
+alpha = cs_scale(cs_indneut(c_cta - c_oig_cg - c_debt, industry))

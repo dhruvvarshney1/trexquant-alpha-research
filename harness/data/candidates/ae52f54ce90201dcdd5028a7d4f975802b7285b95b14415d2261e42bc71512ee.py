@@ -1,0 +1,1 @@
+alpha = cs_rank(ts_mean(open / at_zero2nan(ts_delay(close, 1)) - 1, 21) - ts_mean(close / at_zero2nan(open) - 1, 21))

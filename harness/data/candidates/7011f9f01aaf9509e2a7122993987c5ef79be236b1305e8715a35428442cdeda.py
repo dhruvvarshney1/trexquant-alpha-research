@@ -1,0 +1,5 @@
+mom = np.log(at_zero2nan(ts_delay(close, 21)) / at_zero2nan(ts_delay(close, 252)))
+log_ret = np.log(close / at_zero2nan(ts_delay(close, 1)))
+jump = ts_max(np.abs(log_ret), 5) / at_zero2nan(ts_sum(np.abs(log_ret), 252))
+raw = mom * (1.0 - cs_rank(jump))
+alpha = cs_scale(cs_indneut(cs_zscore(raw), industry))

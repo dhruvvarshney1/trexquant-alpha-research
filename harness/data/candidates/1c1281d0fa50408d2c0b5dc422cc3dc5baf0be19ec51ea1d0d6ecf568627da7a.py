@@ -1,0 +1,9 @@
+quality1 = cs_rank(earnings_yield)
+quality2 = cs_rank(return_on_equity)
+quality3 = cs_rank(cash_flow_to_net_income_ratio)
+quality = quality1 + quality2 + quality3
+quality_clean = at_nan2zero(quality)
+quality_z = cs_zscore(quality_clean)
+quality_z_lag = ts_delay(quality_z, 1)
+signal = quality_z_lag
+alpha = cs_scale(cs_indneut(signal, subindustry))

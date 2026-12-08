@@ -1,0 +1,1 @@
+alpha = ts_diff(close_price_last_hour, 3) + 2*ts_harmonic_mean(close_price_first_hour, 5)

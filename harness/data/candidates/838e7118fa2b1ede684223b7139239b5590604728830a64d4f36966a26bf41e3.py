@@ -1,0 +1,12 @@
+vol = ts_std(ts_delay(ret1,1),20)
+ret_lag = ts_delay(ret1,5)
+ey_lag = ts_delay(earnings_yield,1)
+ey_z = ts_zscore(ey_lag,20)
+ey_z = at_nan2zero(ey_z)
+ret_adj = ret_lag / vol
+signal_raw = - ret_adj * ey_z
+signal_clean = at_nan2zero(signal_raw)
+ranked = cs_rank(signal_clean)
+z = cs_zscore(ranked)
+signal_ind = cs_indneut(z, industry)
+alpha = cs_scale(signal_ind)

@@ -1,0 +1,11 @@
+ret5_lag = ts_delay(ret5, 1)
+ret5_z = ts_zscore(ret5_lag, 20)
+ret5_z = at_nan2zero(ret5_z)
+vol = close_vix
+vol = at_nan2zero(vol)
+signal_raw = ret5_z / (vol + 1e-12)
+signal_clean = at_nan2zero(signal_raw)
+ranked = cs_rank(signal_clean)
+z = cs_zscore(ranked)
+signal_ind = cs_indneut(z, industry)
+alpha = cs_scale(signal_ind)

@@ -1,0 +1,13 @@
+vol = ts_std(return_first_hour, 20)
+vol_lag = ts_delay(vol, 1)
+ret_diff = return_first_hour - ts_delay(return_last_hour, 1)
+vol_adj = ret_diff / (vol_lag + 1e-12)
+vol_imbalance_numer = volume_first_hour - volume_last_hour
+vol_imbalance_denom = volume_first_hour + volume_last_hour + 1e-12
+vol_imbalance = vol_imbalance_numer / vol_imbalance_denom
+signal_raw = vol_adj * vol_imbalance
+signal_raw = at_nan2zero(signal_raw)
+signal_lag = ts_delay(signal_raw, 1)
+ranked = cs_rank(signal_lag)
+z = cs_zscore(ranked)
+alpha = cs_scale(cs_indneut(z, industry))

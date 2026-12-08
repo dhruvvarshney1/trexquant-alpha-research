@@ -1,0 +1,17 @@
+short_mom = ts_delay(ret5, 5)
+med_mom = ts_delay(ret20, 5)
+mom_rev_raw = short_mom - med_mom
+mom_rev_raw = at_nan2zero(mom_rev_raw)
+vol = ts_std(ts_delay(ret1, 1), 20)
+vol = at_nan2zero(vol)
+mom_rev = mom_rev_raw / (vol + 1e-12)
+mom_rev = at_nan2zero(mom_rev)
+volume_lag = ts_delay(volume, 1)
+volume_z = ts_zscore(volume_lag, 20)
+volume_z = at_nan2zero(volume_z)
+cond = mom_rev * volume_z
+cond = at_nan2zero(cond)
+ranked = cs_rank(cond)
+z = cs_zscore(ranked)
+signal_ind = cs_indneut(z, industry)
+alpha = cs_scale(signal_ind)

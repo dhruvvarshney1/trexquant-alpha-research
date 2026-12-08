@@ -1,0 +1,15 @@
+cfo_lag = ts_delay(cash_from_operations, 1)
+mktcap_lag = ts_delay(mktcap, 1)
+debt_lag = ts_delay(total_debt, 1)
+cf_yield = cfo_lag / (mktcap_lag + 1e-12)
+lev = debt_lag / (mktcap_lag + 1e-12)
+fund_spread = cf_yield - lev
+fund_spread = at_nan2zero(fund_spread)
+vol = ts_std(ts_delay(ret1, 1), 20)
+vol = at_nan2zero(vol)
+cond = fund_spread * vol
+cond = at_nan2zero(cond)
+ranked = cs_rank(cond)
+z = cs_zscore(ranked)
+signal_ind = cs_indneut(z, industry)
+alpha = cs_scale(signal_ind)

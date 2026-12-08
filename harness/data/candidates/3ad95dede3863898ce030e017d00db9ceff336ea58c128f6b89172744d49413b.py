@@ -1,0 +1,1 @@
+alpha = cs_scale(cs_indneut(ts_mean_exp(ts_zscore(cs_rank(return_first_hour)), 3, 0.4) - ts_mean_exp(ts_zscore(cs_rank(return_last_hour)), 3, 0.4), 5, 0.3), subindustry)

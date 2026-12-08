@@ -1,0 +1,1 @@
+alpha = cs_scale(cs_indneut(cs_rank(ts_mean_exp(ts_norm(volume, 50), 20, 0.10)), industry))

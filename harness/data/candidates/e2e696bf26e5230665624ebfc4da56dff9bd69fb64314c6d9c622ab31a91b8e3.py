@@ -1,0 +1,9 @@
+vol_avg = ts_mean(volume, lookback)
+vol_ratio = volume_first_hour / (vol_avg + 1e-12)
+vol_ratio = at_nan2zero(vol_ratio)
+signal_raw = - return_first_hour * vol_ratio
+signal_raw = at_nan2zero(signal_raw)
+ranked = cs_rank(signal_raw)
+z = cs_zscore(ranked)
+industry_neut = cs_indneut(z, industry)
+alpha = cs_scale(industry_neut)

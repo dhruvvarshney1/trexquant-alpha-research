@@ -1,0 +1,8 @@
+r_ff = (return_first_hour * return_last_hour)
+r_fh3 = ts_mean_exp((return_first_hour * r_ff), 15, 0.13)
+c_fh3 = at_nan2zero(cs_zscore(cs_scale(cs_indneut(cs_rank(r_fh3), industry))))
+r_oig = at_signlog(at_signlog(ts_fill(operating_income_growth)))
+c_oig = at_nan2zero(cs_zscore(cs_scale(cs_indneut(at_nan2zero(cs_zscore(cs_winsor(r_oig, 0.02, False))), industry))))
+r_ir = ts_mean_exp(((information_ratio_first_hour * ts_mean_exp(r_ff, 5, 0.40)) * ts_mean_exp(r_ff, 42, 0.05)), 15, 0.13)
+c_ir = at_nan2zero(cs_zscore(cs_scale(cs_indneut(cs_rank(r_ir), industry))))
+alpha = cs_scale(cs_indneut((-1.0) * c_fh3 + c_oig + c_ir, industry))

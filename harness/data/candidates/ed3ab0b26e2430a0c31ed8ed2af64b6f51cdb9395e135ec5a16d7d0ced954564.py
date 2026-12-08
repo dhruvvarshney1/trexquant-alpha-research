@@ -1,0 +1,1 @@
+alpha = ts_diff(close, 5)

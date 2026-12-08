@@ -1,0 +1,7 @@
+f_debt = ts_fill(total_debt)
+r_nd = (ts_fill(net_income) - f_debt)
+c_cg = at_nan2zero(cs_zscore(cs_scale(cs_indneut(cs_rank(ts_norm(ts_norm(ts_fill(cash_generation_to_cash_requirements_ratio), 21), 42)), industry))))
+c_nd = at_nan2zero(cs_zscore(cs_scale(cs_indneut(cs_rank(ts_norm(r_nd, 10)), industry))))
+r_nd_long = ts_norm(at_signlog(ts_norm((ts_norm(ts_norm(r_nd, 42), 42) - f_debt), 10)), 42)
+c_nd_long = at_nan2zero(cs_zscore(cs_scale(cs_indneut(cs_rank(r_nd_long), industry))))
+alpha = cs_scale(cs_indneut(c_cg - c_nd - c_nd_long, industry))

@@ -1,0 +1,1 @@
+alpha = cs_remove_middle(cs_rank(ret20), 0.55)

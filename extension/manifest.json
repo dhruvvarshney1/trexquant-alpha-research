@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Trexsim Alpha Tracker",
+  "version": "1.0.0",
+  "description": "Save Trexsim simulation results to a local Markdown database.",
+  "permissions": ["storage", "activeTab", "scripting"],
+  "host_permissions": ["https://trexsim.com/trexsim/pysim/alpha/*", "https://www.trexsim.com/trexsim/pysim/alpha/*", "https://trexsim.com/trexsim/pysim/alphalist*", "https://www.trexsim.com/trexsim/pysim/alphalist*"],
+  "background": { "service_worker": "background/service-worker.js" },
+  "content_scripts": [
+    { "matches": ["https://trexsim.com/trexsim/pysim/alpha/*", "https://www.trexsim.com/trexsim/pysim/alpha/*"], "js": ["extraction/trexsim-parser.js", "content/content.js"], "run_at": "document_idle" },
+    { "matches": ["https://trexsim.com/trexsim/pysim/alphalist*", "https://www.trexsim.com/trexsim/pysim/alphalist*"], "js": ["data/scraped-reference.js", "content/alphalist-scraper.js"], "run_at": "document_idle" }
+  ],
+  "web_accessible_resources": [
+    { "resources": ["data/*"], "matches": ["https://trexsim.com/*", "https://www.trexsim.com/*"] }
+  ],
+  "action": { "default_title": "Trexsim Alpha Tracker", "default_popup": "popup/popup.html" }
+}

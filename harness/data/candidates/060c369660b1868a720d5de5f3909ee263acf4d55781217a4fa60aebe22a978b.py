@@ -1,0 +1,9 @@
+countdown = trading_days_until_next_earnings_announcement
+prox = -countdown
+prox_rank = cs_rank(prox)
+ret_lag = ts_delay(ret1, 1)
+ret_z = ts_zscore(ret_lag, 10)
+signal_raw = prox_rank * ret_z
+signal_raw = at_nan2zero(signal_raw)
+signal_ind = cs_indneut(signal_raw, industry)
+alpha = cs_scale(signal_ind)

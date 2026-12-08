@@ -1,0 +1,1 @@
+alpha = cs_scale(cs_indneut(cs_rank(number_of_trades_last_hour / at_zero2nan(volume_last_hour)), industry))

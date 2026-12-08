@@ -1,0 +1,11 @@
+idio_ret = ret1 - ret1_spx
+idio_ret = at_nan2zero(idio_ret)
+io_lag = ts_delay(idio_ret, 1)
+vol = ts_std(ts_delay(idio_ret, 1), lookback)
+vol = at_nan2zero(vol)
+signal_raw = - io_lag * vol
+signal_raw = at_nan2zero(signal_raw)
+ranked = cs_rank(signal_raw)
+z = cs_zscore(ranked)
+signal_ind = cs_indneut(z, industry)
+alpha = cs_scale(signal_ind)

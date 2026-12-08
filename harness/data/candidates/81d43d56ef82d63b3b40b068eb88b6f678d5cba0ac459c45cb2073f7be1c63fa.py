@@ -1,0 +1,10 @@
+countdown = trading_days_until_next_earnings_announcement
+prox = 20 - countdown
+ret5_lag = ts_delay(ret5, 1)
+vol5 = ts_std(ret5_lag, 20)
+ret5_vol_adj = ret5_lag / (vol5 + 1e-12)
+ret5_vol_z = ts_zscore(ret5_vol_adj, 20)
+raw = prox * ret5_vol_z
+raw = at_nan2zero(raw)
+signal_lag = ts_delay(raw, 1)
+alpha = cs_scale(cs_indneut(signal_lag, industry))

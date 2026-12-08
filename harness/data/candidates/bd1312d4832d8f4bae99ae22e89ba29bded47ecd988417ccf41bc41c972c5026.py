@@ -1,0 +1,1 @@
+alpha = cs_rank((ts_sum(ret1 - ret1_spx, 126) - ts_sum(ret1 - ret1_spx, 21)) / at_zero2nan(ts_std(ret1, 63)))

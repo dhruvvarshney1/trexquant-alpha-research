@@ -1,0 +1,8 @@
+vol = ts_std(return_first_hour, 20)
+vol_lag = ts_delay(vol, 1)
+rev = return_first_hour - ts_delay(return_last_hour, 1)
+vol_adj = rev / (vol_lag + 1e-12)
+cs_ranked = cs_rank(vol_adj)
+z = cs_zscore(cs_ranked)
+z_lag = ts_delay(z, 1)
+alpha = cs_scale(cs_indneut(z_lag, subindustry))

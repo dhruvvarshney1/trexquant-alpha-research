@@ -1,0 +1,9 @@
+vol = ts_std(ret1, 20)
+vol_lag = ts_delay(vol, 1)
+ret_lag = ts_delay(ret1, 1)
+vol_adj = ret_lag / (vol_lag + 1e-12)
+vol_adj_clean = at_nan2zero(vol_adj)
+signal = - vol_adj_clean
+signal_ind = cs_indneut(signal, industry)
+signal_z = cs_zscore(signal_ind)
+alpha = cs_scale(signal_z)

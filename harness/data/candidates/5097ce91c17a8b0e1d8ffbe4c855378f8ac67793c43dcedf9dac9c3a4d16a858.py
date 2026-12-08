@@ -1,0 +1,8 @@
+vol = ts_std(ret1, 20)
+vol_lag = ts_delay(vol, 1)
+ret_lag = ts_delay(ret1, 1)
+ret_mean_lag = ts_delay(ts_mean(ret1, 20), 1)
+ret_std_lag = ts_delay(ts_std(ret1, 20), 1)
+ret_z_lag = (ret_lag - ret_mean_lag) / (ret_std_lag + 1e-12)
+signal = - ret_z_lag / (vol_lag + 1e-12)
+alpha = cs_scale(cs_indneut(signal, industry))

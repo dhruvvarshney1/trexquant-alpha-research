@@ -1,0 +1,10 @@
+sigA = ts_mean_exp((ts_mean_exp((return_first_hour*ts_mean_exp((return_first_hour*return_last_hour),63,0.05)),5,0.40)*(return_last_hour*at_signlog((skew_return_first_hour+std_dev_return_last_hour)))),15,0.13)
+cA = at_nan2zero(cs_zscore(cs_scale(cs_indneut(at_nan2zero(cs_zscore(cs_winsor(sigA,0.02,False))),industry))))
+sigB = ts_norm(ts_norm(ts_norm(ts_fill(cash_to_total_assets_ratio),5),10),8)
+cB = at_nan2zero(cs_zscore(cs_scale(cs_indneut(at_nan2zero(cs_zscore(cs_winsor(sigB,0.02,False))),industry))))
+sigC = ts_norm((ts_norm(ts_norm(ts_fill(total_debt),10),250)-ts_fill(cash_and_investments_to_current_assets_pct)),10)
+cC = at_nan2zero(cs_zscore(cs_scale(cs_indneut(cs_rank(sigC),industry))))
+sigD = ret20*ts_fill(cash_generation_to_cash_requirements_ratio)
+cD = at_nan2zero(cs_zscore(cs_scale(cs_indneut(cs_rank(sigD),industry))))
+base = cA + cB + cC + cD
+alpha = cs_scale(cs_indneut(base, industry))

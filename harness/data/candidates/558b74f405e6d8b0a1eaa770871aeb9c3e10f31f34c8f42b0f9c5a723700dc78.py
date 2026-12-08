@@ -1,0 +1,16 @@
+first_rank = cs_rank(return_first_hour)
+last_rank  = cs_rank(return_last_hour)
+rev_signal = last_rank - first_rank
+vol_imbalance = (volume_first_hour - volume_last_hour) / (volume_first_hour + volume_last_hour + 1e-12)
+vol_imbalance_rank = cs_rank(vol_imbalance)
+vol_imbalance_z = cs_zscore(vol_imbalance_rank)
+signal_raw = rev_signal * vol_imbalance_z
+signal_lag = ts_delay(signal_raw, 1)
+daily_vol = ts_std(ret1, 20)
+daily_vol_lag = ts_delay(daily_vol, 1)
+vol_adj = daily_vol_lag + 1e-12
+vol_norm_signal = signal_lag / vol_adj
+quality = cs_zscore(cs_rank(earnings_yield))
+quality_lag = ts_delay(quality, 1)
+final_signal = vol_norm_signal * quality_lag
+alpha = cs_scale(cs_indneut(final_signal, subindustry))

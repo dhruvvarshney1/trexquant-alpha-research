@@ -1,0 +1,12 @@
+fund1 = ts_delay(earnings_yield, 1)
+fund2 = ts_delay(return_on_equity, 1)
+fund3 = ts_delay(cash_flow_to_net_income_ratio, 1)
+r1 = cs_rank(fund1)
+r2 = cs_rank(fund2)
+r3 = cs_rank(fund3)
+z1 = cs_zscore(r1)
+z2 = cs_zscore(r2)
+z3 = cs_zscore(r3)
+combo = (z1 + z2 + z3) / 3.0
+neutral = cs_indneut(combo, industry)
+alpha = cs_scale(neutral)

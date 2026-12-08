@@ -1,0 +1,1 @@
+alpha = cs_scale(cs_indneut(cs_rank(ts_norm(skew_return_last_hour, 5)), industry))

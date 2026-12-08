@@ -1,0 +1,1 @@
+alpha = cs_indneut(cs_zscore(cs_rank(return_on_equity)) + cs_zscore(cs_rank(cash_flow_to_total_liabilities)) - cs_zscore(cs_rank(net_debt_to_shareholders_equity)), industry)

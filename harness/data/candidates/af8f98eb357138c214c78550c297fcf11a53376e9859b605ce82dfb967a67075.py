@@ -1,0 +1,8 @@
+f_ta = ts_fill(total_assets)
+r_accr = (-ts_delay((ts_fill(net_income) - ts_fill(cash_from_operations)) / at_zero2nan(f_ta), 1))
+c_accr = at_nan2zero(cs_zscore(cs_winsor(r_accr, 0.02, False)))
+r_noa = (-ts_delay(((f_ta - ts_fill(cash_and_short_term_investments)) - (ts_fill(total_liabilities) - at_nan2zero(ts_fill(long_term_borrowings)))) / at_zero2nan(ts_delay(f_ta, 250)), 1))
+c_noa = at_nan2zero(cs_zscore(cs_winsor(r_noa, 0.02, False)))
+c_earn = at_nan2zero(cs_zscore(cs_winsor((-trading_days_until_next_earnings_announcement), 0.02, False)))
+c_gp = at_nan2zero(cs_zscore(cs_winsor((ts_delay(ts_fill(gross_profit) / at_zero2nan(f_ta), 5)), 0.02, False)))
+alpha = cs_scale(cs_indneut(c_accr + c_noa + c_earn + c_gp, industry))

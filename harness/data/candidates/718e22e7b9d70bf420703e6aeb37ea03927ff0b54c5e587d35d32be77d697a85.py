@@ -1,0 +1,1 @@
+alpha = cs_scale(cs_indneut(cs_rank(-ts_mean_exp(ts_norm(((close_price_last_hour - vwap_last_hour) / vwap_last_hour), 20), 20, 0.10)), industry))

@@ -1,0 +1,6 @@
+price_z = cs_winsor(ts_mean(at_signsqrt(ret1 * ret1), 5) / at_zero2nan(ts_std(ret1, 20)), 0.03, False)
+volume_z = cs_winsor(ts_mean(volume, 5) / at_zero2nan(ts_mean(volume, 20)), 0.03, False)
+shock_cs = cs_rank(volume_z) - cs_rank(price_z)
+shock_ts = ts_rank(volume_z, 20) - ts_rank(price_z, 20)
+raw = 0.6 * cs_zscore(shock_cs) + 0.4 * cs_zscore(shock_ts)
+alpha = cs_scale(cs_indneut(ts_mean_exp(raw, 8, 0.1), industry))
